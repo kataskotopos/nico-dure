@@ -1,0 +1,39 @@
+export type Kind =
+  | 'feeding' | 'bottle' | 'diaper' | 'med' | 'sleep' | 'solids'
+  | 'temp' | 'bath' | 'weight' | 'height' | 'note'
+
+export type Side = 'L' | 'R'
+export interface Segment { side: Side; start: number; end: number | null }
+
+/** Los campos que usa cada tipo. Todo opcional: vive en una columna jsonb. */
+export interface EvData {
+  segments?: Segment[] // lactancia con el cronómetro en marcha
+  l?: number // segundos de pecho izquierdo
+  r?: number
+  last?: Side // con cuál terminó
+  milk?: 'formula' | 'materna'
+  ml?: number
+  state?: 'mojado' | 'sucio' | 'mixto' | 'limpio'
+  name?: string
+  dose?: string
+  value?: number // temperatura, peso, largo
+}
+
+export interface Ev {
+  id: string
+  family_id: string
+  type: Kind
+  started_at: string
+  ended_at: string | null
+  data: EvData
+  note: string | null
+  created_by_name: string
+  updated_by_name: string
+  updated_at: string
+  deleted_at: string | null
+}
+
+export interface Family { id: string; baby_name: string; birth_date: string; photo: string | null }
+export interface Member { user_id: string; name: string; role: 'admin' | 'carer' }
+export interface Profile { family: Family; members: Member[]; me: Member }
+export interface Invite { role: 'admin' | 'carer'; code: string }

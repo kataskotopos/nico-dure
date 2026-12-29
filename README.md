@@ -1,2 +1,43 @@
-# nico-dure
-Diseñador gráfico y web
+# Bebé al día
+
+App compartida para registrar el día a día de un bebé: lactancia (con cronómetro por lado),
+biberón, pañales, medicación, sueño, sólidos, temperatura, baño, peso, largo y notas.
+Es una web instalable, así que funciona igual en iPhone y en Android. Lo que carga
+una persona aparece en los teléfonos de las demás.
+
+- **Frontend:** React + Vite. Sin variables de entorno arranca en modo de prueba, con los datos solo en ese navegador.
+- **Datos:** Supabase (Postgres con permisos por fila, sesiones anónimas y tiempo real).
+- **Sin conexión:** cada carga queda en una cola en el teléfono y se sube sola al volver la conexión.
+
+## Puesta en marcha
+
+1. En un proyecto de Supabase dedicado, ejecutar `supabase/migrations/20261229000000_init.sql` en el SQL Editor.
+2. En **Authentication → Sign In / Providers**, activar **Allow anonymous sign-ins**.
+3. En el SQL Editor, crear la familia. Devuelve dos códigos de invitación, `admin` y `carer`:
+
+   ```sql
+   select * from private.create_family('Nombre', '2026-01-31');
+   ```
+
+4. En Vercel, definir `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY`, y volver a desplegar.
+
+Los códigos y los datos del bebé no van en este repositorio.
+
+## Instalar en el teléfono
+
+- **iPhone:** abrir en Safari, Compartir, *Agregar a inicio*. Abrirla desde el ícono y recién ahí poner el código:
+  iOS no comparte la sesión entre Safari y la app instalada.
+- **Android:** abrir en Chrome, menú, *Agregar a la pantalla principal*.
+
+## Desarrollo
+
+```bash
+npm install
+npm run dev
+```
+
+Los permisos se prueban contra un Postgres vacío y descartable:
+
+```bash
+DATABASE_URL=postgres://localhost/prueba npm test
+```
