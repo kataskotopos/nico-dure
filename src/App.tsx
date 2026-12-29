@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { backend } from './backend'
-import { AgendaForm, AgendaPage, AlertsPage } from './Agenda'
+import { AgendaForm, HealthPage, AlertsPage } from './Agenda'
 import { loadAlerts } from './alerts'
 import { FeedingPage } from './Feeding'
 import { Form } from './Form'
@@ -42,7 +42,7 @@ function Screen() {
   const [a, b, c] = useRoute()
   const { events, agenda } = useStore()
   if (a === 'pecho') return <FeedingPage />
-  if (a === 'agenda') return <AgendaPage />
+  if (a === 'ficha' || a === 'agenda') return <HealthPage /> // 'agenda' es adonde llevan las notificaciones
   if (a === 'avisos') return <AlertsPage />
   if (a === 'nuevo' && (b === 'turno' || b === 'vacuna')) return <AgendaForm key={'n' + b} kind={b} />
   if (a === 'editar') { const ev = agenda.find((e) => e.id === b); if (ev) return <AgendaForm key={b} kind={ev.type as 'turno' | 'vacuna'} ev={ev} /> }

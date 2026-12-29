@@ -82,7 +82,7 @@ export function SettingsPage() {
       </Field>
 
       <Field label="Recordatorios">
-        <button className="input link" onClick={() => go('agenda')}>Turnos y vacunas<ChevronRight /></button>
+        <button className="input link" onClick={() => go('ficha')}>Ficha médica<ChevronRight /></button>
         <button className="input link" onClick={() => go('avisos')}>Avisos<ChevronRight /></button>
       </Field>
 

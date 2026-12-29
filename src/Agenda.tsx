@@ -2,10 +2,10 @@ import { Bell, Check, Trash2, X } from 'lucide-react'
 import { useState } from 'react'
 import { agendaOn, dismiss, feedOn, notices, pushOff, pushOn, setPrefs, useAlerts } from './alerts'
 import { backend } from './backend'
-import { KINDS } from './kinds'
+import { KINDS, num } from './kinds'
 import { back, go } from './router'
 import { remove, save, toast, useStore } from './store'
-import { HOUR, addDays, dayKey, dayName, dayStart, dur, fromKey, hhmm, ms, toInput, useNow } from './time'
+import { HOUR, addDays, age, dayKey, dayName, dayStart, dur, fromKey, hhmm, ms, toInput, useNow } from './time'
 import { Choice, Field, Icon, Note, Page, Stepper } from './ui'
 import type { Ev } from './types'
 
@@ -37,38 +37,68 @@ function Item({ e, now, dated }: { e: Ev; now: number; dated?: boolean }) {
   )
 }
 
-export function AgendaPage() {
-  const { agenda } = useStore()
+/** Como el de papel: una fila por vacuna y adentro sus dosis. "Séxtuple, 2ª dosis" es la vacuna y la dosis */
+function Carnet({ list, now }: { list: Ev[]; now: number }) {
+  const rows = new Map<string, { name: string; doses: [string, Ev][] }>()
+  for (const e of list) {
+    const [name, ...rest] = e.data.name!.split(','), k = name.trim().toLocaleLowerCase('es')
+    if (!rows.has(k)) rows.set(k, { name: name.trim(), doses: [] })
+    rows.get(k)!.doses.push([rest.join(',').trim(), e])
+  }
+  const date = (e: Ev) => new Date(e.started_at).toLocaleDateString('es-AR', { day: 'numeric', month: 'numeric', year: '2-digit' })
+  return <div className="carnet panel c-teal">{[...rows.values()].map(({ name, doses }) => (
+    <section key={name}>
+      <h3>{name}</h3>
+      <div>{doses.map(([dose, e]) => (
+        <button key={e.id} className={e.data.done ? 'given' : late(e, now) ? 'late' : ''} aria-label={`${e.data.name}, ${e.data.done ? 'aplicada el' : late(e, now) ? 'pendiente desde el' : 'prevista para el'} ${date(e)}`} onClick={() => go('editar/' + e.id)}>
+          {e.data.done && <Check />}<span>{dose && <small>{dose}</small>}{date(e)}</span>
+        </button>
+      ))}</div>
+    </section>
+  ))}</div>
+}
+
+export function HealthPage() {
+  const { agenda, events, profile } = useStore()
   const now = useNow(60_000)
-  const [all, setAll] = useState(false), [old, setOld] = useState(false)
-  const next = [...agenda].reverse().filter((e) => !past(e, now)), gone = agenda.filter((e) => past(e, now))
-  const turnos = next.filter((e) => e.type === 'turno')
-  const days = next.filter((e) => e.type === 'vacuna').reduce<Ev[][]>((out, e) => {
+  const [old, setOld] = useState(false)
+  const fam = profile!.family
+  const asc = [...agenda].reverse(), vaccines = asc.filter((e) => e.type === 'vacuna')
+  const turnos = asc.filter((e) => e.type === 'turno' && !past(e, now)), gone = agenda.filter((e) => e.type === 'turno' && past(e, now))
+  const days = vaccines.filter((e) => !e.data.done).reduce<Ev[][]>((out, e) => {
     const list = out.at(-1)
     if (list && dayKey(ms(list[0].started_at)) === dayKey(ms(e.started_at))) list.push(e); else out.push([e])
     return out
   }, [])
-  // Lo atrasado y las dos fechas que siguen; el resto del calendario, a pedido
-  const soon = days.filter((d) => late(d[0], now)).length + 2
+  // Lo atrasado y la fecha que sigue; el resto está en el carnet
+  const soon = days.filter((d) => late(d[0], now)).length + 1
+  const measure = (k: 'weight' | 'height' | 'head', unit: string, dec: number) => {
+    const e = events.find((x) => x.type === k)
+    return <button onClick={() => go('stats/crecimiento/' + k)}><strong>{e ? `${num(e.data.value ?? 0, dec)} ${unit}` : '—'}</strong><span>{KINDS[k].label}</span></button>
+  }
   return (
-    <Page title="Turnos y vacunas" action={<button className="round" aria-label="Avisos" onClick={() => go('avisos')}><Bell /></button>}>
-      <Field label="Turnos">
-        {turnos.map((e) => <Item key={e.id} e={e} now={now} dated />)}
-        <button className="chip center" onClick={() => go('nuevo/turno')}>+ Turno</button>
-      </Field>
-      <Field label="Próximas vacunas">
-        {(all ? days : days.slice(0, soon)).map((list) => (
+    <Page title="Ficha médica" action={<button className="round" aria-label="Avisos" onClick={() => go('avisos')}><Bell /></button>}>
+      <section className="panel ficha">
+        <div><img src={fam.photo ?? '/icon.svg'} alt="" /><p><strong>{fam.baby_name}</strong><span>{age(fam.birth_date, now)}</span><span>Nació el {fromKey(fam.birth_date).toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' })}</span></p></div>
+        <div className="ficha-nums">{measure('weight', 'kg', 2)}{measure('height', 'cm', 1)}{measure('head', 'cm', 1)}</div>
+      </section>
+      {days.length > 0 && <Field label="Próximas vacunas">
+        {days.slice(0, soon).map((list) => (
           <div key={list[0].id} className="vaccine-day">
             <h3 className={late(list[0], now) ? 'late' : ''}>{late(list[0], now) ? 'Pendiente desde el ' + day(list[0], now).toLowerCase() : day(list[0], now)}</h3>
             {list.map((e) => <Item key={e.id} e={e} now={now} />)}
           </div>
         ))}
-        {!all && days.length > soon && <button className="chip center" onClick={() => setAll(true)}>Ver todo el calendario</button>}
+      </Field>}
+      <Field label="Turnos">
+        {turnos.map((e) => <Item key={e.id} e={e} now={now} dated />)}
+        {old && gone.map((e) => <Item key={e.id} e={e} now={now} dated />)}
+        <div className="chips center"><button className="chip" onClick={() => go('nuevo/turno')}>+ Turno</button>{gone.length > 0 && !old && <button className="chip" onClick={() => setOld(true)}>Ver anteriores ({gone.length})</button>}</div>
+      </Field>
+      <Field label="Carnet de vacunas">
+        {vaccines.length > 0 && <Carnet list={vaccines} now={now} />}
         <button className="chip center" onClick={() => go('nuevo/vacuna')}>+ Vacuna</button>
       </Field>
-      {gone.length > 0 && (old
-        ? <Field label="Aplicadas y anteriores">{gone.map((e) => <Item key={e.id} e={e} now={now} dated />)}</Field>
-        : <button className="chip center" onClick={() => setOld(true)}>Ver aplicadas y anteriores ({gone.length})</button>)}
     </Page>
   )
 }
@@ -86,9 +116,14 @@ export function AgendaForm({ kind, ev }: { kind: Type; ev?: Ev }) {
   const [at, setAt] = useState(() => (ev ? ms(ev.started_at) : addDays(dayStart(Date.now()), 1).getTime() + (vaccine ? 9 : 10) * HOUR))
   const [remind, setRemind] = useState(ev?.data.remind ?? [1440])
   const [note, setNote] = useState(ev?.note ?? '')
+  const [done, setDone] = useState(!!ev?.data.done)
+  const today = dayStart(Date.now()).getTime() + 9 * HOUR
+  // Aplicada no puede quedar con fecha futura; si vuelve a pendiente, recupera la prevista
+  const mark = (d: boolean) => { setDone(d); if (d) setAt((t) => Math.min(t, today)); else if (ev) setAt(ms(ev.data.plan ?? ev.started_at)) }
   const places = vaccine ? [] : [...new Set(agenda.map((e) => e.data.place).filter((x): x is string => !!x))].slice(0, 4)
   const submit = () => {
-    save({ id: ev?.id, type: kind, started_at: new Date(at).toISOString(), ended_at: null, note, data: { ...ev?.data, name: name.trim(), place: place.trim() || undefined, remind } })
+    const plan = done ? (ev?.data.plan ?? (ev && !ev.data.done ? ev.started_at : undefined)) : undefined
+    save({ id: ev?.id, type: kind, started_at: new Date(at).toISOString(), ended_at: null, note, data: { ...ev?.data, name: name.trim(), place: place.trim() || undefined, remind, ...(vaccine && { done, plan }) } })
     toast(ev ? 'Cambios guardados' : vaccine ? 'Vacuna guardada' : 'Turno guardado')
     back()
   }
@@ -99,11 +134,12 @@ export function AgendaForm({ kind, ev }: { kind: Type; ev?: Ev }) {
       <Field label={vaccine ? 'Vacuna' : 'Con quién'}>
         <input className="input" aria-label={vaccine ? 'Vacuna' : 'Con quién'} maxLength={80} value={name} onChange={(e) => setName(e.target.value)} />
       </Field>
-      <Field label={!vaccine ? 'Día y hora' : ev?.data.done ? 'Aplicada el' : 'Fecha'}>
+      {vaccine && <Choice value={done ? 'si' : 'no'} options={[['no', 'Pendiente'], ['si', 'Aplicada']]} onChange={(v) => mark(v === 'si')} />}
+      <Field label={!vaccine ? 'Día y hora' : done ? 'Aplicada el' : 'Fecha'}>
         <label className="input when">
           <span>{dayName(new Date(at))}{year(new Date(at))}{!vaccine && `, ${hhmm(at)}`}</span>
           {vaccine
-            ? <input type="date" aria-label="Fecha" value={dayKey(at)} onChange={(e) => { if (e.target.value) setAt(fromKey(e.target.value).getTime() + 9 * HOUR) }} />
+            ? <input type="date" aria-label="Fecha" max={done ? dayKey(Date.now()) : undefined} value={dayKey(at)} onChange={(e) => { if (e.target.value) setAt(fromKey(e.target.value).getTime() + 9 * HOUR) }} />
             : <input type="datetime-local" aria-label="Día y hora" value={toInput(at)} onChange={(e) => { const v = Date.parse(e.target.value); if (!isNaN(v)) setAt(v) }} />}
         </label>
       </Field>
@@ -111,7 +147,7 @@ export function AgendaForm({ kind, ev }: { kind: Type; ev?: Ev }) {
         {places.length > 0 && <div className="chips">{places.map((p) => <button key={p} className="chip" aria-pressed={p === place} onClick={() => setPlace(p)}>{p}</button>)}</div>}
         <input className="input" aria-label="Dónde" placeholder="Opcional" maxLength={120} value={place} onChange={(e) => setPlace(e.target.value)} />
       </Field>}
-      {!ev?.data.done && <Field label="Recordar">
+      {!done && <Field label="Recordar">
         <div className="chips">{REMIND[kind].map(([m, l]) => <button key={m} className="chip" aria-pressed={remind.includes(m)} onClick={() => setRemind(remind.includes(m) ? remind.filter((x) => x !== m) : [...remind, m])}>{l}</button>)}</div>
       </Field>}
       <Note value={note} onChange={setNote} />
@@ -161,7 +197,7 @@ export function Notices({ now }: { now: number }) {
   const alerts = useAlerts()
   return <>{notices(events, agenda, profile!.me, alerts, now).map((n) => (
     <div key={n.key} className={'notice c-' + (n.kind === 'toma' ? 'green' : KINDS[n.kind].color)} role="status">
-      <button onClick={() => go(n.kind === 'toma' ? 'pecho' : n.kind === 'vacuna' ? 'agenda' : 'editar/' + n.evs![0].id)}>
+      <button onClick={() => go(n.kind === 'toma' ? 'pecho' : n.kind === 'vacuna' ? 'ficha' : 'editar/' + n.evs![0].id)}>
         {n.kind === 'toma' ? KINDS.feeding.icon : KINDS[n.kind].icon}
         <span>{n.kind === 'toma' ? <><strong>¿Hora de comer?</strong> Hace {dur(Math.floor((now - n.since!) / 60_000) * 60_000)}</>
           : <><strong>{n.evs!.length > 1 ? `${n.evs!.length} vacunas` : n.evs![0].data.name}</strong> {late(n.evs![0], now) ? (n.evs!.length > 1 ? 'pendientes' : 'pendiente') : when(n.evs![0], now).toLowerCase()}</>}</span>

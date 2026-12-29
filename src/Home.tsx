@@ -1,4 +1,4 @@
-import { ChartColumn, Check, ChevronRight, CloudOff, Moon, Plus, Settings, TriangleAlert } from 'lucide-react'
+import { ChartColumn, Check, ChevronRight, CloudOff, Moon, Plus, Settings, Stethoscope, TriangleAlert } from 'lucide-react'
 import { finishFeeding, wakeUp } from './actions'
 import { backend } from './backend'
 import { SideTimers } from './Feeding'
@@ -52,7 +52,7 @@ export function AddPage() {
       <Field label="Agenda">
         <div className="add-grid">
           <button className="mini c-blue" onClick={() => replace('nuevo/turno')}><span className="icon">{KINDS.turno.icon}</span>Turno</button>
-          <button className="mini c-teal" onClick={() => replace('agenda')}><span className="icon">{KINDS.vacuna.icon}</span>Vacunas</button>
+          <button className="mini c-teal" onClick={() => replace('nuevo/vacuna')}><span className="icon">{KINDS.vacuna.icon}</span>Vacuna</button>
         </div>
       </Field>
     </Page>
@@ -103,8 +103,9 @@ export function Home() {
     <div className="home">
       <header className="top">
         <button className="round" onClick={() => go('stats')} aria-label="Estadísticas"><ChartColumn /></button>
-        <button className="avatar" onClick={() => go('ajustes')} aria-label="Perfil">
+        <button className="avatar" onClick={() => go('ficha')} aria-label="Ficha médica">
           {fam.photo ? <img src={fam.photo} alt="" /> : <img src="/icon.svg" alt="" />}
+          <span className="badge"><Stethoscope /></span>
         </button>
         <button className="round" onClick={() => go('ajustes')} aria-label="Ajustes"><Settings /></button>
         {measure('height', 'cm', 1)}
