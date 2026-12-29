@@ -13,5 +13,23 @@ self.addEventListener('fetch', (e) => {
     e.respondWith(fetch(e.request).then((r) => save('/', r)).catch(() => caches.match('/').then((r) => r || Response.error())))
   } else if (url.pathname.startsWith('/assets/') || url.pathname.startsWith('/icon')) {
     e.respondWith(caches.match(e.request).then((hit) => hit || fetch(e.request).then((r) => save(e.request, r))))
+  } else if (url.pathname.startsWith('/canciones/')) {
+    e.respondWith(song(e, url.pathname))
   }
 })
+
+// Safari pide el audio por partes (Range): se guarda entero y se responde el pedazo.
+async function song(e, key) {
+  const cache = await caches.open(CACHE)
+  let res = await cache.match(key)
+  if (!res) {
+    res = await fetch(key)
+    if (res.status !== 200) return res
+    await cache.put(key, res.clone())
+  }
+  const range = /^bytes=(\d+)-(\d*)$/.exec(e.request.headers.get('range') || '')
+  if (!range) return res
+  const body = await res.arrayBuffer(), from = +range[1], to = Math.min(range[2] ? +range[2] : Infinity, body.byteLength - 1)
+  if (from > to) return new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${body.byteLength}` } })
+  return new Response(body.slice(from, to + 1), { status: 206, headers: { 'Content-Type': 'audio/mpeg', 'Accept-Ranges': 'bytes', 'Content-Length': to - from + 1, 'Content-Range': `bytes ${from}-${to}/${body.byteLength}` } })
+}

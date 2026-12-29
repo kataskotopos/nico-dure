@@ -2,6 +2,7 @@ import { Square, Timer, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { discard, finishFeeding, toggleSide } from './actions'
 import { KINDS, isActive, running, sideMs, sideName } from './kinds'
+import { LullabyBar, LullabyButton, useLullaby } from './Lullaby'
 import { back, go } from './router'
 import { save, toast, useStore } from './store'
 import { MIN, clock, dayName, hhmm, ms, useNow } from './time'
@@ -33,6 +34,8 @@ export function FeedingPage() {
   const [end, setEnd] = useState<number | null>(null)
   const [side, setSide] = useState<Side | 'both'>('L')
   const [note, setNote] = useState(ev?.note ?? '')
+  const [songs, setSongs] = useState(false)
+  const { shown } = useLullaby()
   const s = start ?? now, e = end ?? now
   const ready = !!ev || (e >= s && e <= now + 10 * MIN)
   // Con el temporizador en marcha los campos quedan en su lugar y muestran lo que va pasando
@@ -57,7 +60,7 @@ export function FeedingPage() {
     back()
   }
   return (
-    <Page kind="feeding" title={KINDS.feeding.label} footer={<>
+    <Page kind="feeding" title={KINDS.feeding.label} sub={songs && <LullabyBar />} action={shown && <LullabyButton open={songs} onToggle={() => setSongs(!songs)} />} footer={<>
       {ev && <button className="ghost" aria-label="Borrar" onClick={() => { discard(ev); back() }}><Trash2 /></button>}
       <button className="primary" disabled={!ready} onClick={done}>Guardar</button></>}>
       <Field label="Inicio">{ev

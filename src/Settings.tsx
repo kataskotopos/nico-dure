@@ -5,6 +5,7 @@ import { parseExport } from './importCsv'
 import { PhotoCrop } from './PhotoCrop'
 import { setTheme, useTheme } from './theme'
 import { useFavs } from './favs'
+import { setLullabies, useLullaby } from './Lullaby'
 import { ALL, KINDS } from './kinds'
 import { importAll, leave, sync, toast, updateFamily, useStore } from './store'
 import { go } from './router'
@@ -19,6 +20,7 @@ export function SettingsPage() {
   const { profile, pending, events } = useStore()
   const favs = useFavs()
   const theme = useTheme()
+  const { shown } = useLullaby()
   const [photo, setPhoto] = useState<File>()
   const [file, setFile] = useState<Awaited<ReturnType<typeof parseExport>> | null>(null)
   const [busy, setBusy] = useState(false)
@@ -64,6 +66,10 @@ export function SettingsPage() {
 
       <Field label="Accesos directos">
         <button className="input link" onClick={() => go('accesos')}>{favs.length ? ALL.filter((k) => favs.includes(k)).map((k) => KINDS[k].label).join(', ') : 'Elegir'}<ChevronRight /></button>
+      </Field>
+
+      <Field label="Canciones de cuna en Lactancia">
+        <Choice value={shown ? 'si' : 'no'} options={[['si', 'Mostrar'], ['no', 'Ocultar']]} onChange={(v) => setLullabies(v === 'si')} />
       </Field>
 
       {admin && <Field label="Invitar">

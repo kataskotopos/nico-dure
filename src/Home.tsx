@@ -2,6 +2,7 @@ import { ChartColumn, Check, ChevronRight, CloudOff, Moon, Plus, Settings, Trian
 import { finishFeeding, wakeUp } from './actions'
 import { backend } from './backend'
 import { SideTimers } from './Feeding'
+import { NowPlaying } from './Lullaby'
 import { GROUPS, KINDS, detail, isActive, lastSide, num, running, feedMs, title } from './kinds'
 import { go, replace } from './router'
 import { useStore } from './store'
@@ -111,7 +112,7 @@ export function Home() {
 
         {feeding && (
           <section className="active c-green">
-            <div className="active-head"><strong>Lactancia</strong><span>{clock(feedMs(feeding, now))}</span></div>
+            <div className="active-head"><strong>Lactancia</strong><NowPlaying /><span>{clock(feedMs(feeding, now))}</span></div>
             <SideTimers ev={feeding} />
             {!running(feeding) && <button className="primary" onClick={() => finishFeeding(feeding, edit)}>Guardar</button>}
           </section>
@@ -141,6 +142,7 @@ export function Home() {
           })}
           <button className="card new" onClick={() => go('accesos')} aria-label="Agregar acceso directo"><Plus />Agregar</button>
         </div>
+        {!feeding && <NowPlaying />}
         {[0, 1, 2].map((n) => {
           const day = addDays(dayStart(now), -n), end = addDays(day, 1).getTime()
           const list = events.filter((e) => ms(e.started_at) >= day.getTime() && ms(e.started_at) < end && !isActive(e))
