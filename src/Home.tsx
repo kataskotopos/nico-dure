@@ -2,7 +2,7 @@ import { ChartColumn, Check, ChevronRight, CloudOff, Moon, Plus, Settings, Trian
 import { finishFeeding, wakeUp } from './actions'
 import { backend } from './backend'
 import { SideTimers } from './Feeding'
-import { AgendaRow, Notices } from './Agenda'
+import { Notices } from './Agenda'
 import { LullabyButton } from './Lullaby'
 import { GROUPS, KINDS, detail, isActive, lastSide, num, running, feedMs, title } from './kinds'
 import { go, replace } from './router'
@@ -49,6 +49,12 @@ export function AddPage() {
           <div className="add-grid">{kinds.map((k) => <button key={k} className={'mini c-' + KINDS[k].color} onClick={() => { replace(k === 'feeding' ? 'pecho' : 'nuevo/' + k) }}><span className="icon">{KINDS[k].icon}</span>{KINDS[k].label}</button>)}</div>
         </Field>
       ))}
+      <Field label="Agenda">
+        <div className="add-grid">
+          <button className="mini c-blue" onClick={() => replace('nuevo/turno')}><span className="icon">{KINDS.turno.icon}</span>Turno</button>
+          <button className="mini c-teal" onClick={() => replace('agenda')}><span className="icon">{KINDS.vacuna.icon}</span>Vacunas</button>
+        </div>
+      </Field>
     </Page>
   )
 }
@@ -144,7 +150,6 @@ export function Home() {
           })}
           <button className="card new" onClick={() => go('accesos')} aria-label="Agregar acceso directo"><Plus />Agregar</button>
         </div>
-        <AgendaRow now={now} />
         {[0, 1, 2].map((n) => {
           const day = addDays(dayStart(now), -n), end = addDays(day, 1).getTime()
           const list = events.filter((e) => ms(e.started_at) >= day.getTime() && ms(e.started_at) < end && !isActive(e))

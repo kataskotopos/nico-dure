@@ -20,7 +20,7 @@ interface Sub { endpoint: string; p256dh: string; auth: string }
 interface Alert extends Sub { tz: string; user_id: string; key: string; kind: string; baby: string; title: string; place: string; at: string; hours: number | null }
 interface Keys { public_key: string; private_key: string; cron_secret: string }
 
-function text(a: Alert, now = Date.now()) {
+function text(a: Alert, count: number, now = Date.now()) {
   if (a.kind === 'teta' || a.kind === 'toma') {
     const min = Math.round(Number(a.hours) * 60), h = Math.floor(min / 60), m = min % 60
     return { title: '¿Hora de comer?', body: `Pasaron ${[h && `${h} h`, m && `${m} min`].filter(Boolean).join(' ')} desde la última ${a.kind} de ${a.baby}.`, path: 'pecho', tag: 'toma' }
@@ -32,7 +32,7 @@ function text(a: Alert, now = Date.now()) {
   const date = new Intl.DateTimeFormat('es-AR', { timeZone, weekday: 'long', day: 'numeric', month: 'long' }).format(at)
   const when = days === 0 ? 'Hoy' : days === 1 ? 'Mañana' : date[0].toUpperCase() + date.slice(1)
   const time = a.kind === 'turno' ? ' a las ' + new Intl.DateTimeFormat('es-AR', { timeZone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(at) : ''
-  return { title: `${a.kind === 'turno' ? 'Turno' : 'Vacuna'}: ${a.title}`, body: `${when}${time}${a.place ? ` · ${a.place}` : ''}`, path: 'agenda', tag: a.key }
+  return { title: `${a.kind === 'turno' ? 'Turno' : count > 1 ? 'Vacunas' : 'Vacuna'}: ${a.title}`, body: `${when}${time}${a.place ? ` · ${a.place}` : ''}`, path: 'agenda', tag: a.key }
 }
 
 async function send(s: Sub, msg: { tag: string }, keys: Keys, ttl: number): Promise<'ok' | 'gone' | 'retry'> {
@@ -69,12 +69,15 @@ Deno.serve(async (req) => {
     if (req.headers.get('x-cron') === keys.cron_secret) {
       const { data, error } = await admin.rpc('claim_alerts')
       if (error) throw error
+      // Las vacunas del mismo día y teléfono salen en un solo aviso
+      const groups = Object.values(Object.groupBy(data as Alert[], (a) => a.endpoint + (a.kind === 'vacuna' ? 'vacuna' + a.at : a.key))) as Alert[][]
       const gone: string[] = [], retry: { user_id: string; key: string }[] = [], sent = new Set<string>()
-      await Promise.all((data as Alert[]).map(async (a) => {
-        const r = await send(a, text(a), keys, a.hours === null ? 6 * 3600 : 1800)
-        if (r === 'ok') sent.add(a.user_id + a.key)
+      await Promise.all(groups.map(async (g) => {
+        const a = g[0], names = [...new Set(g.map((x) => x.title))]
+        const r = await send(a, text({ ...a, title: names.join(' · ') }, names.length), keys, a.hours === null ? 6 * 3600 : 1800)
+        if (r === 'ok') g.forEach((x) => sent.add(x.user_id + x.key))
         if (r === 'gone') gone.push(a.endpoint)
-        if (r === 'retry') retry.push({ user_id: a.user_id, key: a.key })
+        if (r === 'retry') retry.push(...g.map((x) => ({ user_id: x.user_id, key: x.key })))
       }))
       // Si a la misma persona le llegó en otro teléfono, no se repite
       const again = retry.filter((x) => !sent.has(x.user_id + x.key))

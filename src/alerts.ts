@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react'
 import { backend } from './backend'
 import { feedMs, running } from './kinds'
 import { toast } from './store'
-import { HOUR, MIN, ms } from './time'
+import { HOUR, MIN, dayStart, ms } from './time'
 import type { AlertPrefs, Ev, Member } from './types'
 
 // Las preferencias son de este teléfono. Lo que no se tocó vale según el rol:
@@ -99,7 +99,7 @@ export function lastMeal(events: Ev[], from: AlertPrefs['feed_from'], now: numbe
   return { id: e.id, at: e.ended_at ? ms(e.ended_at) : e.data.segments!.at(-1)!.end! }
 }
 
-export interface Notice { key: string; kind: 'toma' | 'turno' | 'vacuna'; ev?: Ev; since?: number }
+export interface Notice { key: string; kind: 'toma' | 'turno' | 'vacuna'; evs?: Ev[]; since?: number }
 
 export function notices(events: Ev[], agenda: Ev[], me: Member, { prefs: p, dismissed }: State, now: number): Notice[] {
   const out: Notice[] = []
@@ -113,7 +113,14 @@ export function notices(events: Ev[], agenda: Ev[], me: Member, { prefs: p, dism
     // Cada anticipación vencida es un aviso nuevo: cerrar el del día antes no tapa el de 2 horas antes
     const passed = remind.filter((m) => now >= at - m * MIN)
     const over = e.type === 'turno' ? now > at + HOUR : false
-    if (passed.length && !over) out.push({ key: `${e.id}:${at}:${Math.min(...passed)}`, kind: e.type as 'turno' | 'vacuna', ev: e })
+    if (!passed.length || over) continue
+    // Las vacunas del mismo día van juntas, y las atrasadas también
+    const late = e.type === 'vacuna' && at < dayStart(now).getTime()
+    const key = late ? 'atrasadas' : `${e.type === 'vacuna' ? 'vacunas' : e.id}:${at}:${Math.min(...passed)}`
+    const same = out.find((n) => n.key === key)
+    if (same) same.evs!.push(e); else out.push({ key, kind: e.type as 'turno' | 'vacuna', evs: [e] })
   }
+  // Si se suma otra atrasada, el aviso vuelve aunque se haya cerrado
+  for (const n of out) if (n.key === 'atrasadas') n.key += ':' + n.evs!.map((e) => e.id).sort().join()
   return out.filter((n) => !dismissed.includes(n.key))
 }

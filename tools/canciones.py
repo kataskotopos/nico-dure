@@ -1,6 +1,7 @@
 """Genera public/canciones/*.mp3: melodías de dominio público en sonido de cajita de música.
-Uso: python3 tools/canciones.py   (necesita numpy y ffmpeg)"""
+Uso: python3 tools/canciones.py [nombres]   (necesita numpy y ffmpeg)"""
 import subprocess
+import sys
 from pathlib import Path
 import numpy as np
 
@@ -60,6 +61,8 @@ def noise(seconds, level, cut, seed):
 
 
 def export(name, x, peak):
+    if sys.argv[1:] and name not in sys.argv[1:]:
+        return
     x = x / np.abs(x).max() * peak
     OUT.mkdir(parents=True, exist_ok=True)
     subprocess.run(['ffmpeg', '-y', '-v', 'error', '-f', 's16le', '-ar', str(SR), '-ac', '1', '-i', '-', '-map_metadata', '-1',
@@ -149,3 +152,76 @@ export('shhh', hiss * np.clip(q / .25, 0, 1) * np.clip((1.9 - q) / .7, 0, 1) ** 
 
 hum = sum(a * np.sin(2 * np.pi * f * T) for f, a in ((200, .5), (400, .35), (610, .15)))
 export('secador', (noise(60, lambda t: 1, 1800, 6) + .5 * hum) * flat(T), .4)
+
+# Más melodías
+m = 'C5:1 C5:1 C5:1 D5:1 E5:2 D5:2 C5:1 E5:1 D5:1 D5:1 C5:4'
+n2 = 'D5:1 D5:1 D5:1 D5:1 A4:2 A4:2 D5:1 C5:1 B4:1 A4:1 G4:4'
+ml = f'{C2}:4 {C2}:2 {G2}:2 {C2}:2 {G2}:2 {C2}:4'
+export('luna', song(.66, f'{m} {m} {n2} {m}', f'{ml} {ml} {G2}:4 F3+A3+D4+A3:4 {G2}:4 {G2}:4 {ml}'), .5)
+
+m = 'G5:1.5 A5:.5 G5:1 F5:1 E5:1 F5:1 G5:2 D5:1 E5:1 F5:2 E5:1 F5:1 G5:2 G5:1.5 A5:.5 G5:1 F5:1 E5:1 F5:1 G5:2 D5:2 G5:2 E5:1 C5:3'
+export('puente', song(.62, f'{m} {m}', ' '.join([f'{C2}:8 {G2}:4 {C2}:4 {C2}:8 {G2}:4 {C2}:4'] * 2)), .5)
+
+s1 = 'G5:1.5 A5:.5 G5:1 E5:3'
+s2 = 'A5:2 A5:1 C6:1.5 B5:.5 A5:1'
+f3b = 'F3+A3+C4'
+export('noche', song(.62, f'{s1} {s1} D6:2 D6:1 B5:3 C6:2 C6:1 G5:3 {s2} {s1} {s2} {s1} D6:2 D6:1 F6:1.5 D6:.5 B5:1 C6:3 E6:3 C6:1 G5:1 E5:1 G5:1.5 F5:.5 D5:1 C5:6',
+    f'{c3}:12 {g3}:6 {c3}:6 {f3b}:6 {c3}:6 {f3b}:6 {c3}:6 {g3}:6 {c3}:6 {c3}:3 {g3}:3 {c3}:6', transpose=-3), .5)
+
+e0 = 'E5:1 D#5:1 E5:1 D#5:1 E5:1 B4:1 D5:1 C5:1 A4:3 C4:1 E4:1 A4:1 B4:3 E4:1'
+e1, e2 = f'{e0} G#4:1 B4:1 C5:3 E4:1', f'{e0} C5:1 B4:1 A4:4'
+ec = 'R:8 A3+E4+A4:6 E3+E4+G#4:6'
+export('elisa', song(.3, f'{e1} {e2} {e1} {e2}', ' '.join([f'{ec} A3+E4+A4:4', f'{ec} A3+E4+A4:4'] * 2)), .5)
+
+l1 = 'E5:1.5 G5:.5 G5:2 E5:1.5 D5:.5 C5:2 D5:1 E5:1 G5:1 E5:1 D5:4'
+l2 = 'E5:1.5 G5:.5 G5:2 E5:1.5 D5:.5 C5:2 D5:1 E5:1 D5:1 C5:1 C5:4'
+l3 = 'A5:1.5 C6:.5 C6:2 B5:1 G5:1 A5:2 A5:1 C6:1 B5:1 G5:1 A5:4'
+lc = f'{C2}:8 {G2}:4'
+export('largo', song(.78, f'{l1} {l2} {l3} {l1} {l2}', f'{lc} {G2}:4 {lc} {C2}:4 F3+A3+C4+A3:4 {C2}:4 F3+A3+C4+A3:8 {lc} {G2}:4 {lc} {C2}:4', transpose=-2), .5)
+
+g = 'G5:1 E5:1 D5:1 C5:1 D5:1 E5:1 G5:1 E5:1 D5:1 C5:1 D5:.5 E5:.5 D5:.5 E5:.5 G5:1 E5:1 G5:1 A5:1 E5:1 A5:1 G5:1 E5:1 D5:1 C5:3'
+export('manana', song(.46, f'{g} {g} {g} {g}', ' '.join([f'{c3}:12 {c3}:3 A3+C4+E4:3 {c3}:6', f'A3+C4+E4:6 {c3}:6 {c3}:3 A3+C4+E4:3 {c3}:6'] * 2)), .5)
+
+j = '''R:1 G4:1 A4:1 B4:1 D5:1 C5:1 C5:1 E5:1 D5:1 D5:1 G5:1 F#5:1 G5:1 D5:1 B4:1 G4:1 A4:1 B4:1 C5:1 D5:1 E5:1 D5:1 C5:1 B4:1 A4:1 B4:1 G4:1 F#4:1 G4:1 A4:1 D4:1 F#4:1 A4:1 C5:1 B4:1 A4:1
+    B4:1 G4:1 A4:1 B4:1 D5:1 C5:1 C5:1 E5:1 D5:1 D5:1 G5:1 F#5:1 G5:1 D5:1 B4:1 G4:1 A4:1 B4:1 E4:1 D5:1 C5:1 B4:1 A4:1 G4:1 D4:1 G4:1 F#4:1 G4:3'''
+em = 'E3+G3+B3'
+jc = f'{gg}:6 {cc}:3 {gg}:3 {em}:3 {gg}:3 {cc}:3 {gg}:3 {dd}:12 {gg}:6 {cc}:3 {gg}:3 {em}:3 {gg}:3 {cc}:3 {gg}:3 {dd}:3 {gg}:3'
+export('alegria-bach', song(.38, f'{j} {j}', f'{jc} {jc}'), .5)
+
+# Más sonidos. `slow` da vaivenes suaves que empalman a los 60 s
+def slow(seed, k=9):
+    r = np.random.default_rng(seed)
+    x = sum(r.normal() * np.sin(2 * np.pi * i * T / 60 + r.uniform(0, 6.28)) for i in range(1, k))
+    return (x - x.min()) / (x.max() - x.min())
+
+def grains(x, seed, count, dur, make):
+    r = np.random.default_rng(seed)
+    t = np.arange(int(dur * SR)) / SR
+    for at in r.uniform(1, 58.8 - dur, count):
+        i = int(at * SR)
+        x[i:i + len(t)] += make(r, t)
+    return x
+
+one = lambda t: 1
+brown = noise(60, one, 160, 11)
+export('marron', brown * flat(T), .5)
+export('ventilador', (noise(60, one, 700, 12) * (1 + .18 * np.sin(2 * np.pi * 7 * T)) + .3 * np.sin(2 * np.pi * 150 * T)) * flat(T), .4)
+export('aspiradora', (noise(60, one, 3200, 13) + .6 * sum(a * np.sin(2 * np.pi * f * T) for f, a in ((240, .5), (480, .5), (960, .25), (1440, .15)))) * flat(T), .4)
+export('auto', (noise(60, one, 260, 14) * (.8 + .2 * slow(15)) + .35 * sum(a * np.sin(2 * np.pi * f * T) for f, a in ((85, .6), (170, .6), (255, .3)))) * flat(T), .45)
+export('viento', (noise(60, one, 350, 16) * (.15 + .85 * slow(17)) + .4 * noise(60, one, 1500, 18) * slow(19) ** 2) * flat(T), .45)
+bubble = lambda r, t: min(r.exponential(.9), 3) * np.sin(2 * np.pi * r.uniform(350, 1300) * (t + r.uniform(2, 7) * t ** 2)) * np.exp(-t * 45) * np.minimum(1, t / .004)
+export('arroyo', grains(.55 * noise(60, one, 1300, 20) * flat(T), 21, 1500, .1, bubble), .45)
+fire = .35 * noise(60, one, 220, 22) * (.6 + .4 * slow(23)) * flat(T)
+crack = lambda r, t: min(r.exponential(.8), 4) * r.normal(size=len(t)) * np.exp(-t * r.uniform(150, 500))
+export('fogata', np.tanh(.7 * grains(fire, 24, 420, .04, crack)), .5)
+# Grillos: trenes de tres pulsos, dos grillos a distinto ritmo
+night = .12 * noise(60, one, 600, 25) * flat(T)
+for f, period, phase, v in ((4200, 1.0, .0, .5), (3700, 1.5, .4, .3)):
+    q = (T + phase) % period
+    night += v * np.sin(2 * np.pi * f * T) * sum(np.exp(-((q - .1 - .055 * k) / .013) ** 2) for k in range(3)) * flat(T)
+export('grillos', night, .3)
+def bird(r, t):
+    base, wob, sweep = r.uniform(2300, 3900), r.uniform(9, 22), r.uniform(-900, 900)
+    ph = 2 * np.pi * (base * t + sweep * t ** 2 / 2 - 260 / (2 * np.pi * wob) * np.cos(2 * np.pi * wob * t))
+    return r.uniform(.15, .8) * np.sin(ph) * np.sin(np.pi * t / t[-1]) ** 2 * (.6 + .4 * np.sin(2 * np.pi * wob * t))
+export('pajaros', grains(.16 * noise(60, one, 700, 26) * flat(T), 27, 60, .42, bird), .32)

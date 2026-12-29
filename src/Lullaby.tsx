@@ -1,18 +1,24 @@
-import { Music, Square } from 'lucide-react'
+import { Music, Pause, Play, SkipBack, SkipForward, X } from 'lucide-react'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
 import { toast } from './store'
+import { Choice } from './ui'
 
 // Melodías propias (tools/canciones.py): sin derechos de autor y disponibles sin conexión.
 const GROUPS = [
-  ['Canciones', [['estrellita', 'Estrellita'], ['brahms', 'Cuna de Brahms'], ['martinillo', 'Martinillo'], ['corderito', 'El corderito'], ['rema', 'Rema tu bote'], ['alegria', 'Himno a la alegría'], ['minue', 'Minué'], ['canon', 'Canon'], ['greensleeves', 'Greensleeves']]],
-  ['Sonidos', [['ruido', 'Ruido blanco'], ['shhh', 'Shhh'], ['latidos', 'Latidos'], ['lluvia', 'Lluvia'], ['olas', 'Olas'], ['secador', 'Secador']]],
+  ['cuna', 'Cuna', [['estrellita', 'Estrellita'], ['brahms', 'Cuna de Brahms'], ['martinillo', 'Martinillo'], ['luna', 'A la luz de la luna'], ['corderito', 'El corderito'], ['puente', 'Puente de Londres'], ['rema', 'Rema tu bote'], ['noche', 'Noche de paz']]],
+  ['clasicas', 'Clásicas', [['canon', 'Canon'], ['minue', 'Minué'], ['elisa', 'Para Elisa'], ['alegria', 'Himno a la alegría'], ['alegria-bach', 'Jesús, alegría'], ['largo', 'Nuevo Mundo'], ['manana', 'La mañana'], ['greensleeves', 'Greensleeves']]],
+  ['naturaleza', 'Naturaleza', [['lluvia', 'Lluvia'], ['olas', 'Olas'], ['arroyo', 'Arroyo'], ['viento', 'Viento'], ['pajaros', 'Pájaros'], ['grillos', 'Grillos'], ['fogata', 'Fogata']]],
+  ['ruidos', 'Ruidos', [['ruido', 'Ruido blanco'], ['marron', 'Ruido marrón'], ['shhh', 'Shhh'], ['latidos', 'Latidos'], ['secador', 'Secador'], ['ventilador', 'Ventilador'], ['aspiradora', 'Aspiradora'], ['auto', 'Auto']]],
 ] as const
-const SONGS = [...GROUPS[0][1], ...GROUPS[1][1]]
-type Song = (typeof SONGS)[number][0]
+type Group = (typeof GROUPS)[number][0]
+type Song = (typeof GROUPS)[number][2][number][0]
+const groupOf = (s: Song | null) => GROUPS.find(([, , list]) => list.some(([k]) => k === s)) ?? GROUPS[0]
+const name = (s: Song) => groupOf(s)[2].find(([k]) => k === s)![1]
 const LIMIT = 30 * 60_000 // se apaga sola
 
-let state: { song: Song | null; shown: boolean } = { song: null, shown: localStorage.getItem('canciones') !== 'no' }
+// `song` es la elegida: en pausa sigue a mano para retomarla
+let state: { song: Song | null; on: boolean; shown: boolean } = { song: null, on: false, shown: localStorage.getItem('canciones') !== 'no' }
 const subs = new Set<() => void>()
 const set = (s: Partial<typeof state>) => { state = { ...state, ...s }; subs.forEach((f) => f()) }
 export const useLullaby = () => useSyncExternalStore((f) => { subs.add(f); return () => subs.delete(f) }, () => state)
@@ -24,54 +30,77 @@ function player() {
   if (audio) return audio
   const a = audio = new Audio()
   a.loop = true
-  a.addEventListener('timeupdate', () => { if (Date.now() - since > LIMIT) stop() })
-  a.addEventListener('pause', () => { if (a.paused) set({ song: null }) })
+  a.addEventListener('timeupdate', () => { if (Date.now() - since > LIMIT) a.pause() })
+  a.addEventListener('pause', () => { if (a.paused) set({ on: false }) })
+  a.addEventListener('play', () => { since = Date.now(); set({ on: true }) })
   return a
 }
 
-export function stop() { audio?.pause(); set({ song: null }) }
+const pause = () => audio?.pause()
 
 async function play(song: Song) {
   const a = player()
-  a.src = `/canciones/${song}.mp3`
+  // Retomar la misma sigue desde donde estaba
+  if (song !== state.song || a.error) a.src = `/canciones/${song}.mp3`
   since = Date.now()
-  set({ song })
-  if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: name(song), artwork: [{ src: '/icon-512.png', sizes: '512x512', type: 'image/png' }] })
+  set({ song, on: true })
+  if ('mediaSession' in navigator) {
+    navigator.mediaSession.setActionHandler('previoustrack', () => skip(-1))
+    navigator.mediaSession.setActionHandler('nexttrack', () => skip(1))
+    navigator.mediaSession.metadata = new MediaMetadata({ title: name(song), artwork: [{ src: '/icon-512.png', sizes: '512x512', type: 'image/png' }] })
+  }
   try { await a.play() } catch (e) {
     // Elegir otra canción enseguida cancela la anterior: eso no es un error
     if ((e as Error).name === 'AbortError' || state.song !== song) return
-    set({ song: null }); toast('No se pudo reproducir. Revisá la conexión.')
+    set({ song: null, on: false }); toast('No se pudo reproducir. Revisá la conexión.')
   }
 }
 
-const name = (s: Song) => SONGS.find(([k]) => k === s)![1]
+/** Anterior o siguiente dentro del mismo grupo */
+function skip(by: number) {
+  const list = groupOf(state.song)[2], i = list.findIndex(([k]) => k === state.song)
+  void play(list[(i + by + list.length) % list.length][0])
+}
 
 export function setLullabies(shown: boolean) {
   localStorage.setItem('canciones', shown ? 'si' : 'no')
-  if (!shown) stop()
+  if (!shown) { pause(); set({ song: null }) }
   set({ shown })
 }
 
 /** Botón de música: redondo en Lactancia, flotante a la izquierda en el inicio */
 export function LullabyButton({ float }: { float?: boolean }) {
-  const { song, shown } = useLullaby()
+  const { song, on, shown } = useLullaby()
   const [open, setOpen] = useState(false)
   if (!shown) return null
   return <>
-    <button className={(float ? 'fab left' : 'round') + ' note-btn' + (song ? ' on' : '')} aria-label={song ? `Música: suena ${name(song)}` : 'Música'} onClick={() => setOpen(true)}><Music /></button>
+    <button className={(float ? 'fab left' : 'round note-btn') + (on ? ' on' : '')} aria-label={song && on ? `Música: suena ${name(song)}` : 'Música'} onClick={() => setOpen(true)}><Music /></button>
     {open && createPortal(<Panel onClose={() => setOpen(false)} />, document.body)}
   </>
 }
 
+const PlayIcon = ({ on }: { on: boolean }) => (on ? <Pause fill="currentColor" strokeWidth={0} /> : <Play fill="currentColor" />)
+
 function Panel({ onClose }: { onClose(): void }) {
-  const { song } = useLullaby()
+  const { song, on } = useLullaby()
+  const [tab, setTab] = useState<Group>(groupOf(song)[0])
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => { ref.current?.showModal() }, [])
   return (
     <dialog ref={ref} className="songs" aria-label="Música" onClose={onClose} onClick={(e) => { if (e.target === e.currentTarget) e.currentTarget.close() }}>
       <div>
-        {GROUPS.map(([label, items]) => <section key={label} className="field"><h2>{label}</h2><div className="chips">{items.map(([k, l]) => (
-          <button key={k} className="chip" aria-pressed={song === k} onClick={() => (song === k ? stop() : void play(k))}>{song === k && <Square fill="currentColor" />}{l}</button>))}</div></section>)}
+        <div className="songs-head"><h2>Música y sonidos</h2><button className="round" aria-label="Cerrar" onClick={() => ref.current?.close()}><X /></button></div>
+        <Choice<Group> value={tab} options={GROUPS.map(([k, l]) => [k, l])} onChange={setTab} />
+        <div className="song-list">{GROUPS.find(([k]) => k === tab)![2].map(([k, l]) => {
+          const playing = on && song === k
+          return <button key={k} className="song" aria-pressed={playing} aria-label={(playing ? 'Pausar ' : 'Reproducir ') + l} onClick={() => (playing ? pause() : void play(k))}><span className="play"><PlayIcon on={playing} /></span>{l}</button>
+        })}</div>
+        <div className="player">
+          <strong>{song ? name(song) : 'Elegí algo para escuchar'}</strong>
+          <button aria-label="Anterior" disabled={!song} onClick={() => skip(-1)}><SkipBack fill="currentColor" /></button>
+          <button className="play big" aria-label={on ? 'Pausar' : 'Reproducir'} onClick={() => (on ? pause() : void play(song ?? GROUPS.find(([k]) => k === tab)![2][0][0]))}><PlayIcon on={on} /></button>
+          <button aria-label="Siguiente" disabled={!song} onClick={() => skip(1)}><SkipForward fill="currentColor" /></button>
+        </div>
       </div>
     </dialog>
   )

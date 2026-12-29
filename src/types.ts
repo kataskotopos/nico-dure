@@ -23,6 +23,7 @@ export interface EvData {
   place?: string
   remind?: number[] // minutos antes
   done?: boolean // vacuna aplicada
+  plan?: string // fecha que tenía prevista, por si se destilda
 }
 
 export interface Ev {
