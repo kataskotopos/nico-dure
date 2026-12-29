@@ -27,6 +27,8 @@ export function Form({ kind, ev }: { kind: Kind; ev?: Ev }) {
     if (ev) return ev.data
     if (kind === 'bottle') return { milk: prev?.data.milk ?? 'formula', ml: prev?.data.ml }
     if (kind === 'diaper') return {}
+    // Si hay un remedio en curso con próxima dosis, se arranca con ese
+    if (kind === 'med' && prev?.data.every && now - ms(prev.started_at) < 36 * HOUR) return { name: prev.data.name, dose: prev.data.dose, every: prev.data.every }
     if (kind === 'weight' || kind === 'height' || kind === 'head') return { value: prev?.data.value }
     return {}
   })
@@ -110,8 +112,11 @@ export function Form({ kind, ev }: { kind: Kind; ev?: Ev }) {
           <Chips items={meds} value={d.name} onPick={(name) => patch({ name, dose: events.find((e) => e.type === 'med' && e.data.name === name)?.data.dose })} />
           <input className="input" aria-label="Medicamento" placeholder="Nombre del medicamento" maxLength={80} value={d.name ?? ''} onChange={(e) => patch({ name: e.target.value })} />
         </Field>
-        {lastMed && <p className="warn">Última: {dayName(new Date(lastMed.started_at)).toLowerCase()} {hhmm(lastMed.started_at)}, {ago(ms(lastMed.started_at), now)}</p>}
+        {lastMed && <p className="warn">Última: {dayName(new Date(lastMed.started_at)).toLowerCase()} {hhmm(lastMed.started_at)}, {ago(ms(lastMed.started_at), now)}{lastMed.created_by_name && `, ${lastMed.created_by_name}`}{!!lastMed.data.every && (start ?? now) < ms(lastMed.started_at) + lastMed.data.every * HOUR && <><br /><strong>La próxima es a las {hhmm(ms(lastMed.started_at) + lastMed.data.every * HOUR)}</strong></>}</p>}
         <Field label="Dosis"><input className="input" aria-label="Dosis" placeholder="Por ejemplo: 2,5 ml" maxLength={60} value={d.dose ?? ''} onChange={(e) => patch({ dose: e.target.value })} /></Field>
+        <Field label="Avisar la próxima dosis">
+          <Chips items={['No', ...[4, 6, 8, 12, 24].map((h) => `En ${h} h`)]} value={d.every ? `En ${d.every} h` : 'No'} onPick={(v) => patch({ every: parseInt(v.slice(3)) || undefined })} />
+        </Field>
       </>}
 
       {kind === 'solids' && <Field label="¿Qué comió?">

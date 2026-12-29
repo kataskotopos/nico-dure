@@ -25,6 +25,7 @@ function text(a: Alert, count: number, now = Date.now()) {
     const min = Math.round(Number(a.hours) * 60), h = Math.floor(min / 60), m = min % 60
     return { title: '¿Hora de comer?', body: `Pasaron ${[h && `${h} h`, m && `${m} min`].filter(Boolean).join(' ')} desde la última ${a.kind} de ${a.baby}.`, path: 'pecho', tag: 'toma' }
   }
+  if (a.kind === 'med') return { title: `${a.title}: próxima dosis`, body: `Pasaron ${Number(a.hours)} h desde la última.`, path: 'nuevo/med', tag: a.key }
   let timeZone = a.tz
   try { new Intl.DateTimeFormat('es', { timeZone }) } catch { timeZone = 'America/Argentina/Buenos_Aires' }
   const day = (t: number) => Date.parse(new Intl.DateTimeFormat('en-CA', { timeZone }).format(t))

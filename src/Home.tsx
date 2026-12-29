@@ -1,8 +1,9 @@
-import { Check, ChevronRight, CloudOff, Moon, Plus, Settings, Stethoscope, TriangleAlert } from 'lucide-react'
+import { Check, ChevronRight, CircleHelp, CloudOff, Moon, Plus, Settings, Stethoscope, TriangleAlert } from 'lucide-react'
 import { finishFeeding, wakeUp } from './actions'
 import { backend } from './backend'
 import { SideTimers } from './Feeding'
 import { Notices } from './Agenda'
+import { Away } from './Away'
 import { LullabyButton } from './Lullaby'
 import { GROUPS, KINDS, detail, isActive, lastSide, num, running, feedMs, title } from './kinds'
 import { go, replace } from './router'
@@ -53,6 +54,7 @@ export function AddPage() {
         <div className="add-grid">
           <button className="mini c-blue" onClick={() => replace('nuevo/turno')}><span className="icon">{KINDS.turno.icon}</span>Turno</button>
           <button className="mini c-teal" onClick={() => replace('nuevo/vacuna')}><span className="icon">{KINDS.vacuna.icon}</span>Vacuna</button>
+          <button className="mini c-blue" onClick={() => replace('pediatra/preguntas')}><span className="icon"><CircleHelp strokeWidth={1.8} /></span>Pregunta</button>
         </div>
       </Field>
     </Page>
@@ -117,6 +119,7 @@ export function Home() {
         {problem ? <p className="banner bad"><TriangleAlert />Hay {pending} registros que el servidor no aceptó.</p>
           : !online && <p className="banner"><CloudOff />Sin conexión.{pending ? ` ${pending} por enviar: se suben solos.` : ' Podés seguir cargando.'}</p>}
 
+        <Away now={now} />
         <Notices now={now} />
         {feeding && (
           <section className="active c-green">

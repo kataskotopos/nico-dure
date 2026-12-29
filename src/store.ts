@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import { backend } from './backend'
 import { idbGet, idbSet, idbClear } from './idb'
+import { KINDS } from './kinds'
 import type { Ev, EvData, Family, Kind, Profile } from './types'
 
 // Cada carga se ve al instante y va a una cola guardada en el teléfono (outbox).
@@ -12,6 +13,7 @@ export interface State {
   profile: Profile | null
   events: Ev[] // vigentes, del más nuevo al más viejo
   agenda: Ev[] // turnos y vacunas, mismo orden
+  questions: Ev[] // para la pediatra, mismo orden
   pending: number
   online: boolean
   problem: boolean // el servidor rechazó algo de la cola
@@ -24,7 +26,7 @@ let cursor: string | null = null
 let state: State = {
   ready: false,
   profile: JSON.parse(localStorage.getItem('profile') ?? 'null'),
-  events: [], agenda: [], pending: Object.keys(outbox).length, online: true, problem: false, toast: null,
+  events: [], agenda: [], questions: [], pending: Object.keys(outbox).length, online: true, problem: false, toast: null,
 }
 const subs = new Set<() => void>()
 const set = (p: Partial<State>) => { state = { ...state, ...p }; subs.forEach((f) => f()) }
@@ -33,10 +35,10 @@ export const useStore = () => useSyncExternalStore((f) => { subs.add(f); return 
 function rebuild() {
   const merged = new Map(server)
   for (const e of Object.values(outbox)) merged.set(e.id, e)
-  const all = [...merged.values()].filter((e) => !e.deleted_at)
+  const all = [...merged.values()].filter((e) => !e.deleted_at && e.type in KINDS) // un tipo más nuevo que esta versión no la rompe
     .sort((a, b) => Date.parse(b.started_at) - Date.parse(a.started_at))
   const planned = (e: Ev) => e.type === 'turno' || e.type === 'vacuna'
-  set({ events: all.filter((e) => !planned(e)), agenda: all.filter(planned), pending: Object.keys(outbox).length })
+  set({ events: all.filter((e) => !planned(e) && !e.data.ask), agenda: all.filter(planned), questions: all.filter((e) => !!e.data.ask), pending: Object.keys(outbox).length })
 }
 const saveOutbox = () => localStorage.setItem('outbox', JSON.stringify(outbox))
 
@@ -186,7 +188,7 @@ export interface Draft { id?: string; type: Kind; started_at: string; ended_at: 
 
 export function save(d: Draft): Ev {
   const p = state.profile!
-  const prev = [...state.events, ...state.agenda].find((e) => e.id === d.id)
+  const prev = [...state.events, ...state.agenda, ...state.questions].find((e) => e.id === d.id)
   const e: Ev = {
     id: d.id ?? crypto.randomUUID(), family_id: p.family.id, type: d.type,
     started_at: d.started_at, ended_at: d.ended_at, data: d.data,

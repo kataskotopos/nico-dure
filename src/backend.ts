@@ -85,10 +85,10 @@ function supabaseBackend(url: string, key: string): Backend {
     async updateFamily(id, patch) { ok(await sb.from('families').update(patch).eq('id', id)) },
     async invites() { return ok(await sb.rpc('my_invites')) as Invite[] },
     async removeMember(userId) { ok(await sb.rpc('remove_member', { p_user: userId })) },
-    async alertPrefs() { return ok(await sb.from('alert_prefs').select('feed,feed_hours,feed_from,agenda').maybeSingle()) as AlertPrefs | null },
-    async saveAlertPrefs({ feed, feed_hours, feed_from, agenda }) {
+    async alertPrefs() { return ok(await sb.from('alert_prefs').select('feed,feed_hours,feed_from,agenda,med').maybeSingle()) as AlertPrefs | null },
+    async saveAlertPrefs({ feed, feed_hours, feed_from, agenda, med }) {
       const { data } = await sb.auth.getSession()
-      ok(await sb.from('alert_prefs').upsert({ user_id: data.session?.user.id, feed, feed_hours, feed_from, agenda }))
+      ok(await sb.from('alert_prefs').upsert({ user_id: data.session?.user.id, feed, feed_hours, feed_from, agenda, med }))
     },
     async pushKey() { return ok(await sb.functions.invoke('avisos', { body: { accion: 'clave' } })).clave },
     async savePush(s) {

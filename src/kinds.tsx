@@ -85,7 +85,7 @@ export function detail(e: Ev, now: number): string {
     case 'head': return `${num(d.value ?? 0, 1)} cm`
     case 'pump':
     case 'bottle': return d.ml ? `${num(d.ml)} ml` : ''
-    case 'med': return d.dose ?? ''
+    case 'med': return [d.dose, d.every && `próxima ${hhmm(ms(e.started_at) + d.every * 3_600_000)}`].filter(Boolean).join(' · ')
     case 'solids': return d.name ?? ''
     case 'temp': return `${num(d.value ?? 0, 1)} °C`
     case 'weight': return `${num(d.value ?? 0, 3)} kg`

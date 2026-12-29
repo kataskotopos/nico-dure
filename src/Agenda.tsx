@@ -1,6 +1,7 @@
 import { Bell, Check, ChevronLeft, ChevronRight, Trash2, X } from 'lucide-react'
 import { useState } from 'react'
-import { agendaOn, dismiss, feedOn, notices, pushOff, pushOn, setPrefs, useAlerts } from './alerts'
+import { agendaOn, dismiss, feedOn, medOn, notices, pushOff, pushOn, setPrefs, useAlerts } from './alerts'
+import { awayOn, setAway } from './Away'
 import { backend } from './backend'
 import { KINDS } from './kinds'
 import { back, go, replace } from './router'
@@ -116,6 +117,7 @@ export function HealthPage({ view, month }: { view?: string; month?: string }) {
   return (
     <Page title="Salud y estadísticas" action={<button className="round" aria-label="Avisos" onClick={() => go('avisos')}><Bell /></button>}>
       <SectionTabs at="salud" />
+      <button className="input link" onClick={() => go('pediatra')}>Resumen para la pediatra<ChevronRight /></button>
       <Choice value={view === 'calendario' ? 'calendario' : 'lista'} options={[['lista', 'Lista'], ['calendario', 'Calendario']]} onChange={(v) => replace(v === 'lista' ? 'ficha' : 'ficha/calendario')} />
       {view === 'calendario' ? <Calendar list={asc} now={now} month={month} /> : <>
       {days.length > 0 && <Field label="Próximas vacunas">
@@ -203,6 +205,7 @@ export function AlertsPage() {
   const { profile } = useStore()
   const { prefs, push } = useAlerts()
   const [busy, setBusy] = useState(false)
+  const [away, setAwayOn] = useState(awayOn(profile!.me))
   const me = profile!.me, feed = feedOn(prefs, me)
   const help = backend.demo ? 'No funcionan en modo de prueba.' : push === 'on' || push === 'off' ? null : PUSH_HELP[push]
   return (
@@ -216,6 +219,13 @@ export function AlertsPage() {
       </Field>
       <Field label="Turnos y vacunas">
         <Choice value={agendaOn(prefs, me) ? 'si' : 'no'} options={ON_OFF} onChange={(v) => setPrefs({ agenda: v === 'si' })} />
+      </Field>
+      <Field label="Próxima dosis de un remedio">
+        <Choice value={medOn(prefs, me) ? 'si' : 'no'} options={ON_OFF} onChange={(v) => setPrefs({ med: v === 'si' })} />
+      </Field>
+      <Field label="Mientras no estabas">
+        <Choice value={away ? 'si' : 'no'} options={ON_OFF} onChange={(v) => { setAway(v === 'si'); setAwayOn(v === 'si') }} />
+        <p className="hint">Al volver a abrir la app después de varias horas, un resumen de lo que cargaron los demás.</p>
       </Field>
       <Field label="Notificaciones en este teléfono">
         {help ? <p className="hint">{help}</p>
@@ -234,9 +244,10 @@ export function Notices({ now }: { now: number }) {
   const alerts = useAlerts()
   return <>{notices(events, agenda, profile!.me, alerts, now).map((n) => (
     <div key={n.key} className={'notice c-' + (n.kind === 'toma' ? 'green' : KINDS[n.kind].color)} role="status">
-      <button onClick={() => go(n.kind === 'toma' ? 'pecho' : n.kind === 'vacuna' ? 'ficha' : 'editar/' + n.evs![0].id)}>
+      <button onClick={() => go(n.kind === 'toma' ? 'pecho' : n.kind === 'med' ? 'nuevo/med' : n.kind === 'vacuna' ? 'ficha' : /pediatra/i.test(n.evs![0].data.name ?? '') ? 'pediatra' : 'editar/' + n.evs![0].id)}>
         {n.kind === 'toma' ? KINDS.feeding.icon : KINDS[n.kind].icon}
         <span>{n.kind === 'toma' ? <><strong>¿Hora de comer?</strong> Hace {dur(Math.floor((now - n.since!) / 60_000) * 60_000)}</>
+          : n.kind === 'med' ? <><strong>{n.evs![0].data.name}</strong> última hace {dur(Math.floor((now - n.since!) / 60_000) * 60_000)}</>
           : <><strong>{n.evs!.length > 1 ? `${n.evs!.length} vacunas` : n.evs![0].data.name}</strong> {late(n.evs![0], now) ? (n.evs!.length > 1 ? 'pendientes' : 'pendiente') : when(n.evs![0], now).toLowerCase()}</>}</span>
       </button>
       <button aria-label="Cerrar aviso" onClick={() => dismiss(n.key)}><X /></button>

@@ -23,6 +23,9 @@ export interface EvData {
   place?: string
   remind?: number[] // minutos antes
   done?: boolean // vacuna aplicada
+  ask?: 'pregunta' | 'contar' // nota para la pediatra; sigue siendo 'note' para que una versión vieja la muestre sin romperse
+  doneAt?: number // cuándo se hizo la pregunta
+  every?: number // remedio: horas hasta la próxima dosis
   plan?: string // fecha que tenía prevista, por si se destilda
 }
 
@@ -43,5 +46,5 @@ export interface Ev {
 export interface Family { id: string; baby_name: string; birth_date: string; sex: 'M' | 'F'; carer_name?: string | null; photo: string | null }
 export interface Member { user_id: string; name: string; role: 'admin' | 'carer' }
 export interface Profile { family: Family; members: Member[]; me: Member }
-export interface AlertPrefs { feed: boolean | null; feed_hours: number; feed_from: 'teta' | 'toma'; agenda: boolean | null }
+export interface AlertPrefs { feed: boolean | null; feed_hours: number; feed_from: 'teta' | 'toma'; agenda: boolean | null; med: boolean | null }
 export interface Invite { role: 'admin' | 'carer'; code: string }

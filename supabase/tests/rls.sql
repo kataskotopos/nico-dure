@@ -92,6 +92,17 @@ select t.ok(t.due(now() + interval '3 days 1 min') = 'Ana/vacuna/Refuerzo', 'vac
 select t.set_updated(4, now() + interval '2 days 1 hour');
 select t.ok(t.due(now() + interval '2 days 2 hours') = '', 'cargado después de la hora del aviso, no avisa');
 select t.ok(t.fails($$select claim_alerts()$$) and t.fails($$select push_keys()$$) and t.fails($$select * from private.push_config$$) and t.fails($$select private.push_tick()$$), 'un teléfono no accede a claves ni envíos');
+select t.ev(6, 'med', now() - interval '9 hours', now() - interval '9 hours', '{"name": "Jarabe", "every": 8}');
+select t.ok(t.due(now() - interval '1 hour' + interval '1 min') = 'Ana/med/Jarabe', 'próxima dosis a las 8 h, solo a la familia');
+select t.ev(7, 'med', now() - interval '70 min', now() - interval '70 min', '{"name": " jarabe", "every": 8}');
+select t.ok(t.due(now() - interval '1 hour' + interval '1 min') = '' and t.due(now() + interval '411 min') like 'Ana/med/%', 'si ya se dio otra, cuenta desde esa');
+update events set data = '{"name": "Jarabe"}' where id::text like '%107';
+select t.ok(t.due(now() + interval '411 min') = '', 'sin repetir no avisa');
+update events set data = '{"name": "Jarabe", "every": "x"}' where id::text like '%107';
+select t.ok(t.due(now() + interval '411 min') = '', 'un dato raro no rompe los avisos');
+update events set data = '{"name": "Jarabe", "every": 8}' where id::text like '%107';
+update alert_prefs set med = false;
+select t.ok(t.due(now() + interval '411 min') = '', 'se puede apagar aparte');
 update alert_prefs set feed = true;
 reset role;
 delete from public.events where id::text like '%103' or id::text like '%102';

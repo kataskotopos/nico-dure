@@ -10,7 +10,7 @@ import type { AlertPrefs, Ev, Member } from './types'
 export type Push = 'on' | 'off' | 'install' | 'denied' | 'none'
 interface State { prefs: AlertPrefs; push: Push; dismissed: string[] }
 
-const EMPTY: AlertPrefs = { feed: null, feed_hours: 3, feed_from: 'teta', agenda: null }
+const EMPTY: AlertPrefs = { feed: null, feed_hours: 3, feed_from: 'teta', agenda: null, med: null }
 const read = <T,>(k: string, d: T): T => { try { return JSON.parse(localStorage.getItem(k) ?? 'null') ?? d } catch { return d } }
 let state: State = { prefs: { ...EMPTY, ...read('avisos', {}) }, push: 'off', dismissed: read<string[]>('avisos-vistos', []) }
 const subs = new Set<() => void>()
@@ -18,6 +18,7 @@ const set = (s: Partial<State>) => { state = { ...state, ...s }; subs.forEach((f
 export const useAlerts = () => useSyncExternalStore((f) => { subs.add(f); return () => subs.delete(f) }, () => state)
 
 export const feedOn = (p: AlertPrefs, me: Member) => p.feed ?? me.role === 'admin'
+export const medOn = (p: AlertPrefs, me: Member) => p.med ?? me.role === 'admin'
 export const agendaOn = (p: AlertPrefs, me: Member) => p.agenda ?? me.role === 'admin'
 
 let saving: ReturnType<typeof setTimeout> | undefined
@@ -99,13 +100,24 @@ export function lastMeal(events: Ev[], from: AlertPrefs['feed_from'], now: numbe
   return { id: e.id, at: e.ended_at ? ms(e.ended_at) : e.data.segments!.at(-1)!.end! }
 }
 
-export interface Notice { key: string; kind: 'toma' | 'turno' | 'vacuna'; evs?: Ev[]; since?: number }
+export interface Notice { key: string; kind: 'toma' | 'med' | 'turno' | 'vacuna'; evs?: Ev[]; since?: number }
 
 export function notices(events: Ev[], agenda: Ev[], me: Member, { prefs: p, dismissed }: State, now: number): Notice[] {
   const out: Notice[] = []
   if (feedOn(p, me)) {
     const l = lastMeal(events, p.feed_from, now)
     if (l && now - l.at >= p.feed_hours * HOUR && now - l.at < 12 * HOUR + p.feed_hours * HOUR) out.push({ key: 'toma:' + l.id, kind: 'toma', since: l.at })
+  }
+  if (medOn(p, me)) {
+    const names = new Set<string>()
+    for (const e of events) {
+      if (now - ms(e.started_at) > 48 * HOUR) break // vienen del más nuevo al más viejo
+      const name = e.type === 'med' && e.data.name?.trim().toLowerCase()
+      if (!name || names.has(name)) continue // cuenta solo la última de cada remedio
+      names.add(name)
+      const due = ms(e.started_at) + (e.data.every ?? 0) * HOUR
+      if (e.data.every && now >= due && now < due + 12 * HOUR) out.push({ key: 'med:' + e.id, kind: 'med', evs: [e], since: ms(e.started_at) })
+    }
   }
   if (agendaOn(p, me)) for (const e of agenda) {
     if (e.data.done) continue
