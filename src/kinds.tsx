@@ -16,7 +16,7 @@ export interface KindInfo { label: string; icon: ReactNode; color: string }
 const lu = { strokeWidth: 1.8 } as const
 export const KINDS: Record<Kind, KindInfo> = {
   feeding: { label: 'Lactancia', icon: Feeding, color: 'green' },
-  bottle: { label: 'Biberón', icon: Bottle, color: 'blue' },
+  bottle: { label: 'Biberón', icon: Bottle, color: 'green' },
   diaper: { label: 'Pañal', icon: Diaper, color: 'amber' },
   med: { label: 'Medicación', icon: <Pill {...lu} />, color: 'teal' },
   sleep: { label: 'Sueño', icon: <Moon {...lu} />, color: 'violet' },

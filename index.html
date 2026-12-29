@@ -10,7 +10,7 @@
         var t = localStorage.getItem('theme')
         var dark = t === 'dark' || (t !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)
         document.documentElement.dataset.theme = dark ? 'dark' : 'light'
-        if (dark) document.querySelector('meta[name=theme-color]').content = '#1b2029'
+        if (dark) document.querySelector('meta[name=theme-color]').content = '#232e3c'
       })()
     </script>
     <meta name="apple-mobile-web-app-capable" content="yes" />

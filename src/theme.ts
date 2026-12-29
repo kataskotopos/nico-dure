@@ -9,7 +9,7 @@ const read = (): Theme => { const t = localStorage.getItem('theme'); return t ==
 function apply() {
   const t = read(), dark = t === 'dark' || (t === 'auto' && media.matches)
   document.documentElement.dataset.theme = dark ? 'dark' : 'light'
-  document.querySelector('meta[name=theme-color]')?.setAttribute('content', dark ? '#1b2029' : '#ffffff')
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', dark ? '#232e3c' : '#ffffff')
 }
 media.addEventListener('change', apply)
 apply()

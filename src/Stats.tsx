@@ -10,6 +10,9 @@ import { HOUR, addDays, dayKey, dayName, dayStart, dur, fromKey, ms, useNow } fr
 import { Choice, Page } from './ui'
 import type { Ev, Kind } from './types'
 
+// Lactancia y biberón comparten el verde en la app; en los gráficos hay que distinguirlos.
+const tone = (k: Kind) => (k === 'bottle' ? 'blue' : KINDS[k].color)
+
 const PATTERN: Kind[] = ['feeding', 'bottle', 'diaper', 'sleep']
 const endOf = (e: Ev, now: number) => (e.ended_at ? ms(e.ended_at) : isActive(e) ? now : ms(e.started_at))
 
@@ -38,7 +41,7 @@ function Strip({ events, day, now, show }: { events: Ev[]; day: Date; now: numbe
         {now > a && now < b && <i className="future" style={{ left: `${((now - a) / len) * 100}%` }} />}
         {marks.sort((x) => (x.type === 'sleep' ? -1 : 1)).map((e) => {
           const s = Math.max(a, ms(e.started_at)), t = Math.min(b, endOf(e, now))
-          return <i key={e.id} className={`mark c-${KINDS[e.type].color}${e.type === 'sleep' ? ' long' : ''}`} style={{ left: `${((s - a) / len) * 100}%`, width: `max(5px, ${((t - s) / len) * 100}%)` }} />
+          return <i key={e.id} className={`mark c-${tone(e.type)}${e.type === 'sleep' ? ' long' : ''}`} style={{ left: `${((s - a) / len) * 100}%`, width: `max(5px, ${((t - s) / len) * 100}%)` }} />
         })}
       </div>
       <div className="axis">{['0', '6', '12', '18', '24'].map((h) => <span key={h}>{h} h</span>)}</div>
@@ -53,7 +56,7 @@ function Summary({ t }: { t: ReturnType<typeof totals> }) {
     ['diaper', `${t.diapers}`],
     ['sleep', t.sleepMs ? dur(t.sleepMs) : '0 h'],
   ] as [Kind, string][]
-  return <div className="summary">{x.map(([k, s]) => <span key={k} title={KINDS[k].label}><i className={'mini-icon c-' + KINDS[k].color} role="img" aria-label={KINDS[k].label}>{KINDS[k].icon}</i>{s}</span>)}</div>
+  return <div className="summary">{x.map(([k, s]) => <span key={k} title={KINDS[k].label}><i className={'mini-icon c-' + tone(k)} role="img" aria-label={KINDS[k].label}>{KINDS[k].icon}</i>{s}</span>)}</div>
 }
 
 export function DayPage({ day: key }: { day?: string }) {
@@ -185,7 +188,7 @@ export function Stats({ tab = 'patron', sub }: { tab?: string; sub?: string }) {
 
       {tab === 'patron' && <>
         <div className="legend">{PATTERN.map((k) => (
-          <button key={k} className={'c-' + KINDS[k].color} aria-pressed={only === k} onClick={() => setOnly(only === k ? null : k)}><i />{KINDS[k].label}</button>))}</div>
+          <button key={k} className={'c-' + tone(k)} aria-pressed={only === k} onClick={() => setOnly(only === k ? null : k)}><i />{KINDS[k].label}</button>))}</div>
         {days.map((d, i) => (
           <button key={i} className="panel day" onClick={() => go('dia/' + dayKey(d))}>
             <h2>{dayName(d, now)} <ChevronRight /></h2>
