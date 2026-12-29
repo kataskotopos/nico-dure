@@ -66,7 +66,7 @@ export function SettingsPage() {
 
       {admin && <Field label="Invitar">
         {codes.map((c) => (
-          <div key={c.role} className="plain"><span>{ROLE[c.role]}<br /><code>{pretty(c.code)}</code></span><button className="chip" onClick={() => share(c)}>Compartir</button></div>
+          <div key={c.role} className="plain"><span>{(c.role === 'carer' && family.carer_name) || ROLE[c.role]}<br /><code>{pretty(c.code)}</code></span><button className="chip" onClick={() => share(c)}>Compartir</button></div>
         ))}
       </Field>}
 

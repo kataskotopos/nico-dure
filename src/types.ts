@@ -35,7 +35,7 @@ export interface Ev {
   deleted_at: string | null
 }
 
-export interface Family { id: string; baby_name: string; birth_date: string; sex: 'M' | 'F'; photo: string | null }
+export interface Family { id: string; baby_name: string; birth_date: string; sex: 'M' | 'F'; carer_name?: string | null; photo: string | null }
 export interface Member { user_id: string; name: string; role: 'admin' | 'carer' }
 export interface Profile { family: Family; members: Member[]; me: Member }
 export interface Invite { role: 'admin' | 'carer'; code: string }

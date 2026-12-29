@@ -37,7 +37,7 @@ function supabaseBackend(url: string, key: string): Backend {
       const members = ok(await sb.from('members').select('user_id,name,role').order('created_at'))!
       const me = members.find((m) => m.user_id === session.user.id)
       if (!me) return null
-      const family = ok(await sb.from('families').select('id,baby_name,birth_date,sex,photo').single())
+      const family = ok(await sb.from('families').select('id,baby_name,birth_date,sex,photo,carer_name').single())
       return { family, members, me } as Profile
     },
     async join(code, name) {
