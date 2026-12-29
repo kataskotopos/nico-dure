@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { backend } from './backend'
 import { FeedingPage } from './Feeding'
 import { Form } from './Form'
-import { AddPage, Home } from './Home'
+import { AddPage, ShortcutsPage, Home } from './Home'
 import { KINDS } from './kinds'
 import { replace, useRoute } from './router'
 import { SettingsPage } from './Settings'
@@ -45,6 +45,7 @@ function Screen() {
   if (a === 'diario') return <Diary filter={b} />
   if (a === 'dia') return <DayPage day={b} />
   if (a === 'agregar') return <AddPage />
+  if (a === 'accesos') return <ShortcutsPage />
   if (a === 'stats') return <Stats tab={b} sub={c} />
   if (a === 'ajustes') return <SettingsPage />
   return <Home />

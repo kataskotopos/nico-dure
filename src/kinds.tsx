@@ -40,6 +40,7 @@ export const ALL = GROUPS.flatMap(([, k]) => k)
 
 export const num = (n: number, dec = 2) => n.toLocaleString('es-AR', { maximumFractionDigits: dec })
 export const sideName: Record<Side, string> = { L: 'Izquierdo', R: 'Derecho' }
+// 'limpio' ya no se ofrece al cargar; queda para mostrar registros que lo tengan.
 export const DIAPER = { mojado: 'Mojado', sucio: 'Sucio', mixto: 'Mixto', limpio: 'Limpio' } as const
 
 const drop = 'M12 3s6 6.2 6 10.5a6 6 0 0 1-12 0C6 9.2 12 3 12 3Z'
@@ -48,7 +49,6 @@ export const DIAPER_ICON = {
   mojado: svg(<path d={drop} />),
   sucio: svg(<path d={poop} />),
   mixto: svg(<><path d={drop} transform="translate(-2.6 -1) scale(.68)" /><path d={poop} transform="translate(8.2 7.800) scale(.68)" /></>),
-  limpio: svg(<><path d="M11 4l1.900 5.100L18 11l-5.100 1.900L11 18l-1.900-5.100L4 11l5.100-1.900Z" /><path d="M18.500 3v4M16.500 5h4M18.500 17v3M17 18.500h3" /></>),
 }
 
 export const isActive = (e: Ev) => !e.ended_at && (e.type === 'feeding' || e.type === 'sleep')

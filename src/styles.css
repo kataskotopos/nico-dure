@@ -153,3 +153,7 @@ strong { font-weight: 600 }
 .home:has(.stage > .cards:first-child) .top { padding-bottom: 72px } .stage > .cards:first-child { position: relative; margin-top: -76px }
 .home .row { border-radius: 36px } .home .list-head { font-weight: 600 } .timer-time { color: color-mix(in srgb, var(--ink2) 85%, var(--bg)) }
 .primary:disabled { background: var(--soft); color: var(--ink2) }
+.card.new { flex: 0 0 96px; display: grid; justify-items: center; align-content: center; gap: 8px; color: var(--accent); font-size: 14px; font-weight: 600 } .card.new svg { width: 30px; height: 30px }
+.pick { position: relative } .pick[aria-pressed=false] .icon { color: var(--ink2); background: var(--soft) } .tick { position: absolute; top: -4px; left: calc(50% + 14px); width: 22px; height: 22px; padding: 4px; border-radius: 50%; color: #fff; stroke-width: 3.5; background: color-mix(in srgb, var(--c) var(--deep), var(--bg)) }
+.link { display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left } .link svg { flex: none; width: 20px; color: var(--ink2) }
+.choice.grid:has(> :nth-child(3):last-child) { grid-template-columns: repeat(3, 1fr) }

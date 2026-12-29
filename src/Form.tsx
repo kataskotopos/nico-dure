@@ -94,7 +94,7 @@ export function Form({ kind, ev }: { kind: Kind; ev?: Ev }) {
         </Field></>}
 
       {kind === 'diaper' && <Field label="¿Cómo estaba?">
-        <Choice grid value={d.state} options={(Object.keys(DIAPER) as (keyof typeof DIAPER)[]).map((k) => [k, DIAPER[k], DIAPER_ICON[k]])} onChange={(state) => patch({ state })} />
+        <Choice grid value={d.state} options={(['mojado', 'sucio', 'mixto'] as const).map((k) => [k, DIAPER[k], DIAPER_ICON[k]])} onChange={(state) => patch({ state })} />
       </Field>}
 
       {kind === 'feeding' && <>

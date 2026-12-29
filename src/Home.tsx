@@ -1,4 +1,4 @@
-import { ChartColumn, ChevronRight, CloudOff, Moon, Plus, Settings, TriangleAlert } from 'lucide-react'
+import { ChartColumn, Check, ChevronRight, CloudOff, Moon, Plus, Settings, TriangleAlert } from 'lucide-react'
 import { finishFeeding, wakeUp } from './actions'
 import { backend } from './backend'
 import { SideTimers } from './Feeding'
@@ -7,7 +7,7 @@ import { go, replace } from './router'
 import { useStore } from './store'
 import { addDays, age, ago, clock, dayName, dayStart, dur, ms, useNow } from './time'
 import { Timeline } from './Diary'
-import { useFavs } from './favs'
+import { toggleFav, useFavs } from './favs'
 import { Field, Icon, Page } from './ui'
 import type { Ev, Kind } from './types'
 
@@ -45,6 +45,19 @@ export function AddPage() {
       {GROUPS.map(([name, kinds]) => (
         <Field key={name} label={name}>
           <div className="add-grid">{kinds.map((k) => <button key={k} className={'mini c-' + KINDS[k].color} onClick={() => { replace(k === 'feeding' ? 'pecho' : 'nuevo/' + k) }}><span className="icon">{KINDS[k].icon}</span>{KINDS[k].label}</button>)}</div>
+        </Field>
+      ))}
+    </Page>
+  )
+}
+
+export function ShortcutsPage() {
+  const favs = useFavs()
+  return (
+    <Page title="Accesos directos">
+      {GROUPS.map(([name, kinds]) => (
+        <Field key={name} label={name}>
+          <div className="add-grid">{kinds.map((k) => <button key={k} className={'mini pick c-' + KINDS[k].color} aria-pressed={favs.includes(k)} onClick={() => toggleFav(k)}><span className="icon">{KINDS[k].icon}</span>{KINDS[k].label}{favs.includes(k) && <Check className="tick" />}</button>)}</div>
         </Field>
       ))}
     </Page>
@@ -111,7 +124,7 @@ export function Home() {
           </section>
         )}
 
-        {favs.length > 0 && <div className="cards">
+        <div className="cards">
           {favs.map((k) => {
             const n = todays.filter((e) => e.type === k).length, s = since(k)
             return (
@@ -126,7 +139,8 @@ export function Home() {
               </div>
             )
           })}
-        </div>}
+          <button className="card new" onClick={() => go('accesos')} aria-label="Agregar acceso directo"><Plus />Agregar</button>
+        </div>
         {[0, 1, 2].map((n) => {
           const day = addDays(dayStart(now), -n), end = addDays(day, 1).getTime()
           const list = events.filter((e) => ms(e.started_at) >= day.getTime() && ms(e.started_at) < end && !isActive(e))

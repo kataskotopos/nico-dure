@@ -1,11 +1,13 @@
+import { ChevronRight } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { backend } from './backend'
 import { parseExport } from './importCsv'
 import { PhotoCrop } from './PhotoCrop'
 import { setTheme, useTheme } from './theme'
-import { toggleFav, useFavs } from './favs'
+import { useFavs } from './favs'
 import { ALL, KINDS } from './kinds'
 import { importAll, leave, sync, toast, updateFamily, useStore } from './store'
+import { go } from './router'
 import { dayKey } from './time'
 import { Choice, Field, Page } from './ui'
 import type { Invite } from './types'
@@ -60,8 +62,8 @@ export function SettingsPage() {
         <Choice value={theme} options={[['auto', 'Automática'], ['light', 'Clara'], ['dark', 'Oscura']]} onChange={setTheme} />
       </Field>
 
-      <Field label="Favoritos">
-        <div className="chips">{ALL.map((k) => <button key={k} className={'chip c-' + KINDS[k].color} aria-pressed={favs.includes(k)} onClick={() => toggleFav(k)}>{KINDS[k].label}</button>)}</div>
+      <Field label="Accesos directos">
+        <button className="input link" onClick={() => go('accesos')}>{favs.length ? ALL.filter((k) => favs.includes(k)).map((k) => KINDS[k].label).join(', ') : 'Elegir'}<ChevronRight /></button>
       </Field>
 
       {admin && <Field label="Invitar">
