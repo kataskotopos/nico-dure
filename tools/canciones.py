@@ -93,3 +93,59 @@ export('canon', song(.46, f'{v1} {v2} {v3} {v1} D5:4', f'{canon} {canon} {canon}
 wave = lambda T, lo: lambda t: lo + (1 - lo) * (.5 - .5 * np.cos(2 * np.pi * t / T)) ** 1.6
 export('olas', noise(60, wave(10, .1), 500, 1), .5)
 export('ruido', noise(60, lambda t: np.sin(np.pi / 2 * np.minimum(1, np.minimum(t, 60 - t) / 1.5)), 900, 2), .4)
+
+# Melodías tradicionales y clásicas
+C2, G2 = 'C4+E4+G4+E4', 'B3+F4+G4+F4'
+m = 'E5:1 D5:1 C5:1 D5:1 E5:1 E5:1 E5:2 D5:1 D5:1 D5:2 E5:1 G5:1 G5:2 E5:1 D5:1 C5:1 D5:1 E5:1 E5:1 E5:1 E5:1 D5:1 D5:1 E5:1 D5:1 C5:4'
+export('corderito', song(.68, f'{m} {m}', ' '.join([f'{C2}:8 {G2}:4 {C2}:4 {C2}:8 {G2}:4 {C2}:4'] * 2)), .5)
+
+m = '''C5:3 C5:3 C5:2 D5:1 E5:3 E5:2 D5:1 E5:2 F5:1 G5:6
+    C6:1 C6:1 C6:1 G5:1 G5:1 G5:1 E5:1 E5:1 E5:1 C5:1 C5:1 C5:1 G5:2 F5:1 E5:2 D5:1 C5:6'''
+export('rema', song(.36, f'{m} {m}', ' '.join([f'{c3}:36 {g3}:6 {c3}:6'] * 2)), .5)
+
+m1 = 'E5:1 E5:1 F5:1 G5:1 G5:1 F5:1 E5:1 D5:1 C5:1 C5:1 D5:1 E5:1'
+m2 = 'D5:1 D5:1 E5:1 C5:1 D5:1 E5:.5 F5:.5 E5:1 C5:1 D5:1 E5:.5 F5:.5 E5:1 D5:1 C5:1 D5:1 G4:2'
+c1, c2 = f'{C2}:4 {G2}:4 {C2}:4', f'{G2}:2 {C2}:2'
+export('alegria', song(.66, f'{m1} E5:1.5 D5:.5 D5:2 {m1} D5:1.5 C5:.5 C5:2 {m2} {m1} D5:1.5 C5:.5 C5:2',
+    f'{c1} {G2}:4 {c1} {c2} {c2} {c2} {G2}:8 {c1} {c2}'), .5)
+
+am, gm, e7, cm = 'A3+C4+E4', 'G3+B3+D4', 'E3+G#3+B3', 'C4+E4+G4'
+g1 = 'C5:2 D5:1 E5:1.5 F5:.5 E5:1 D5:2 B4:1 G4:1.5 A4:.5 B4:1'
+g2, g3_ = 'C5:2 A4:1 A4:1.5 G#4:.5 A4:1 B4:2 G#4:1 E4:3', 'C5:1.5 B4:.5 A4:1 G#4:1.5 F#4:.5 G#4:1 A4:6'
+g4 = 'G5:3 G5:1.5 F#5:.5 E5:1 D5:2 B4:1 G4:1.5 A4:.5 B4:1'
+export('greensleeves', song(.44, f'{g1} {g2} {g1} {g3_} {g4} {g2} {g4} {g3_}',
+    ' '.join([f'{am}:6 {gm}:6 {am}:6 {e7}:6 {am}:6 {gm}:6 {am}:3 {e7}:3 {am}:6', f'{cm}:6 {gm}:6 {am}:6 {e7}:6 {cm}:6 {gm}:6 {am}:3 {e7}:3 {am}:6'])), .5)
+
+gg, cc, dd = 'G3+B3+D4', 'C4+E4+G4', 'D3+A3+F#4'
+p = 'D5:1 G4:.5 A4:.5 B4:.5 C5:.5 D5:1 G4:1 G4:1 E5:1 C5:.5 D5:.5 E5:.5 F#5:.5 G5:1 G4:1 G4:1 C5:1 D5:.5 C5:.5 B4:.5 A4:.5 B4:1 C5:.5 B4:.5 A4:.5 G4:.5'
+pc = f'{gg}:6 {cc}:3 {gg}:3 {cc}:3 {gg}:3'
+m = f'{p} F#4:1 G4:.5 A4:.5 B4:.5 G4:.5 A4:3 {p} A4:1 B4:.5 A4:.5 G4:.5 F#4:.5 G4:3'
+export('minue', song(.56, f'{m} {m}', ' '.join([f'{pc} {dd}:6 {pc} {dd}:3 {gg}:3'] * 2)), .5)
+
+# Sonidos
+flat = lambda t: np.sin(np.pi / 2 * np.minimum(1, np.minimum(t, 60 - t) / 1.5))
+N = 60 * SR
+T = np.arange(N) / SR
+rng = np.random.default_rng(7)
+rain = noise(60, flat, 2500, 3)
+for at, f, v in zip(rng.uniform(1, 58.5, 2600), rng.uniform(900, 3800, 2600), rng.exponential(.8, 2600)):  # gotas
+    i, t = int(at * SR), np.arange(int(.03 * SR)) / SR
+    rain[i:i + len(t)] += min(v, 3) * np.sin(2 * np.pi * f * t) * np.exp(-t * 190)
+export('lluvia', rain, .45)
+
+# 66 latidos por minuto; con armónicos, porque el parlante del teléfono no da graves puros
+heart = np.zeros(N)
+for k in range(66):
+    for off, f, v in ((.1, 62, 1), (.42, 78, .7)):
+        i, t = int((k * 60 / 66 + off) * SR), np.arange(int(.22 * SR)) / SR
+        w = sum(a * np.sin(2 * np.pi * f * r * t) for r, a in ((1, 1), (2, .8), (3, .45), (4, .2)))
+        heart[i:i + len(t)] += v * w * np.exp(-t * 20) * np.minimum(1, t / .012)
+export('latidos', heart + .05 * noise(60, flat, 200, 4), .7)
+
+# "Shhh" cada 2,5 s
+q = T % 2.5
+hiss = noise(60, lambda t: 1, 9000, 5) - noise(60, lambda t: 1, 900, 5) * .5
+export('shhh', hiss * np.clip(q / .25, 0, 1) * np.clip((1.9 - q) / .7, 0, 1) ** 1.5, .4)
+
+hum = sum(a * np.sin(2 * np.pi * f * T) for f, a in ((200, .5), (400, .35), (610, .15)))
+export('secador', (noise(60, lambda t: 1, 1800, 6) + .5 * hum) * flat(T), .4)

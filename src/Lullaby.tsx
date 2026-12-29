@@ -1,9 +1,14 @@
 import { Music, Square } from 'lucide-react'
-import { useSyncExternalStore } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { createPortal } from 'react-dom'
 import { toast } from './store'
 
 // Melodías propias (tools/canciones.py): sin derechos de autor y disponibles sin conexión.
-const SONGS = [['estrellita', 'Estrellita'], ['brahms', 'Cuna de Brahms'], ['martinillo', 'Martinillo'], ['canon', 'Canon'], ['olas', 'Olas'], ['ruido', 'Ruido blanco']] as const
+const GROUPS = [
+  ['Canciones', [['estrellita', 'Estrellita'], ['brahms', 'Cuna de Brahms'], ['martinillo', 'Martinillo'], ['corderito', 'El corderito'], ['rema', 'Rema tu bote'], ['alegria', 'Himno a la alegría'], ['minue', 'Minué'], ['canon', 'Canon'], ['greensleeves', 'Greensleeves']]],
+  ['Sonidos', [['ruido', 'Ruido blanco'], ['shhh', 'Shhh'], ['latidos', 'Latidos'], ['lluvia', 'Lluvia'], ['olas', 'Olas'], ['secador', 'Secador']]],
+] as const
+const SONGS = [...GROUPS[0][1], ...GROUPS[1][1]]
 type Song = (typeof SONGS)[number][0]
 const LIMIT = 30 * 60_000 // se apaga sola
 
@@ -47,19 +52,27 @@ export function setLullabies(shown: boolean) {
   set({ shown })
 }
 
-export function LullabyButton({ open, onToggle }: { open: boolean; onToggle(): void }) {
+/** Botón de música: redondo en Lactancia, flotante a la izquierda en el inicio */
+export function LullabyButton({ float }: { float?: boolean }) {
   const { song, shown } = useLullaby()
-  return shown ? <button className={'round note-btn' + (song ? ' on' : '')} aria-label="Canciones de cuna" aria-expanded={open} onClick={onToggle}><Music /></button> : null
+  const [open, setOpen] = useState(false)
+  if (!shown) return null
+  return <>
+    <button className={(float ? 'fab left' : 'round') + ' note-btn' + (song ? ' on' : '')} aria-label={song ? `Música: suena ${name(song)}` : 'Música'} onClick={() => setOpen(true)}><Music /></button>
+    {open && createPortal(<Panel onClose={() => setOpen(false)} />, document.body)}
+  </>
 }
 
-export function LullabyBar() {
-  const { song, shown } = useLullaby()
-  return shown ? <div className="songs">{SONGS.map(([k, label]) => (
-    <button key={k} className="chip" aria-pressed={song === k} onClick={() => (song === k ? stop() : void play(k))}>{song === k && <Square fill="currentColor" />}{label}</button>))}</div> : null
-}
-
-/** En el inicio, solo mientras suena: para frenarla sin volver a Lactancia */
-export function NowPlaying() {
+function Panel({ onClose }: { onClose(): void }) {
   const { song } = useLullaby()
-  return song ? <button className="playing" aria-label={`Frenar ${name(song)}`} onClick={stop}><Square fill="currentColor" />{name(song)}</button> : null
+  const ref = useRef<HTMLDialogElement>(null)
+  useEffect(() => { ref.current?.showModal() }, [])
+  return (
+    <dialog ref={ref} className="songs" aria-label="Música" onClose={onClose} onClick={(e) => { if (e.target === e.currentTarget) e.currentTarget.close() }}>
+      <div>
+        {GROUPS.map(([label, items]) => <section key={label} className="field"><h2>{label}</h2><div className="chips">{items.map(([k, l]) => (
+          <button key={k} className="chip" aria-pressed={song === k} onClick={() => (song === k ? stop() : void play(k))}>{song === k && <Square fill="currentColor" />}{l}</button>))}</div></section>)}
+      </div>
+    </dialog>
+  )
 }

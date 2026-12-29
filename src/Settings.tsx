@@ -85,7 +85,7 @@ export function SettingsPage() {
         <button className="input link" onClick={() => go('avisos')}>Avisos<ChevronRight /></button>
       </Field>
 
-      <Field label="Canciones de cuna en Lactancia">
+      <Field label="Botón de música">
         <Choice value={shown ? 'si' : 'no'} options={[['si', 'Mostrar'], ['no', 'Ocultar']]} onChange={(v) => setLullabies(v === 'si')} />
       </Field>
 

@@ -3,7 +3,7 @@ import { finishFeeding, wakeUp } from './actions'
 import { backend } from './backend'
 import { SideTimers } from './Feeding'
 import { AgendaRow, Notices } from './Agenda'
-import { NowPlaying } from './Lullaby'
+import { LullabyButton } from './Lullaby'
 import { GROUPS, KINDS, detail, isActive, lastSide, num, running, feedMs, title } from './kinds'
 import { go, replace } from './router'
 import { useStore } from './store'
@@ -114,7 +114,7 @@ export function Home() {
         <Notices now={now} />
         {feeding && (
           <section className="active c-green">
-            <div className="active-head"><strong>Lactancia</strong><NowPlaying /><span>{clock(feedMs(feeding, now))}</span></div>
+            <div className="active-head"><strong>Lactancia</strong><span>{clock(feedMs(feeding, now))}</span></div>
             <SideTimers ev={feeding} />
             {!running(feeding) && <button className="primary" onClick={() => finishFeeding(feeding, edit)}>Guardar</button>}
           </section>
@@ -144,7 +144,6 @@ export function Home() {
           })}
           <button className="card new" onClick={() => go('accesos')} aria-label="Agregar acceso directo"><Plus />Agregar</button>
         </div>
-        {!feeding && <NowPlaying />}
         <AgendaRow now={now} />
         {[0, 1, 2].map((n) => {
           const day = addDays(dayStart(now), -n), end = addDays(day, 1).getTime()
@@ -158,6 +157,7 @@ export function Home() {
           )
         })}
       </div>
+      <LullabyButton float />
       <Fab />
     </div>
   )
