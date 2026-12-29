@@ -40,6 +40,7 @@ const set = (s: Partial<typeof state>) => { state = { ...state, ...s }; subs.for
 export const useLullaby = () => useSyncExternalStore((f) => { subs.add(f); return () => subs.delete(f) }, () => state)
 
 // Un <audio> común sigue sonando con la pantalla bloqueada y al cambiar de pantalla
+export const isPlaying = () => !!audio && !audio.paused
 let audio: HTMLAudioElement | undefined
 let since = 0
 function player() {
