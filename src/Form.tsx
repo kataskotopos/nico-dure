@@ -32,7 +32,6 @@ export function Form({ kind, ev }: { kind: Kind; ev?: Ev }) {
   })
   const patch = (p: EvData) => setD((x) => ({ ...x, ...p }))
 
-  const mins = Math.round(((d.l ?? 0) + (d.r ?? 0)) / 60)
   const lim = LIMITS[kind]
   const problem =
     kind === 'feeding' && !(d.l || d.r) ? 'Poné los minutos de al menos un lado'
@@ -56,7 +55,7 @@ export function Form({ kind, ev }: { kind: Kind; ev?: Ev }) {
       if (start === null) s = Date.now() - len // "Ahora" = recién terminó
       e = s + len
       delete data.segments
-      data.last = data.l && data.r ? data.last ?? 'R' : data.l ? 'L' : 'R'
+      if (!(data.l && data.r)) data.last = data.l ? 'L' : 'R'
     }
     if (kind === 'sleep') e = end ?? Date.now()
     if (data.name) data.name = data.name.trim()
@@ -76,7 +75,7 @@ export function Form({ kind, ev }: { kind: Kind; ev?: Ev }) {
 
   if (sleeping) return (
     <Page kind="sleep" title="Sueño" footer={<button className="primary" onClick={() => { wakeUp(sleeping, (id) => go('editar/' + id)); back() }}>Se despertó</button>}>
-      <div className="total"><strong>{dur(now - ms(sleeping.started_at))}</strong><span>Durmiendo desde {hhmm(sleeping.started_at)}</span></div>
+      <div className="total"><strong>{dur(now - ms(sleeping.started_at))}</strong></div>
       <button className="chip center" onClick={() => go('editar/' + sleeping.id)}>Corregir la hora</button>
     </Page>
   )
@@ -90,7 +89,7 @@ export function Form({ kind, ev }: { kind: Kind; ev?: Ev }) {
         <Choice value={d.milk} options={[['formula', 'Fórmula'], ['materna', 'Leche materna']]} onChange={(milk) => patch({ milk })} />
         <Field label="Cantidad">
           <Stepper value={d.ml} step={10} unit="ml" label="mililitros" onChange={(ml) => patch({ ml })} />
-          <Chips items={(() => { const r = recent(events, 'bottle', (e) => e.data.ml, 5); return (r.length > 2 ? r : [...new Set([...r, 60, 90, 120, 150])]).sort((a, b) => a - b).map((x) => x + ' ml') })()}
+          <Chips items={(() => { const r = recent(events, 'bottle', (e) => e.data.ml, 4); return (r.length > 2 ? r : [60, 90, 120, 150]).sort((a, b) => a - b).map((x) => x + ' ml') })()}
             value={d.ml + ' ml'} onPick={(v) => patch({ ml: parseInt(v) })} />
         </Field></>}
 
@@ -103,7 +102,6 @@ export function Form({ kind, ev }: { kind: Kind; ev?: Ev }) {
           const k = s === 'L' ? 'l' : 'r'
           return <Field key={s} label={sideName[s]}><Stepper label={'minutos ' + sideName[s]} step={1} unit="min" value={d[k] ? Math.max(1, Math.round(d[k]! / 60)) : 0} onChange={(m) => patch({ [k]: (m ?? 0) * 60 })} /></Field>
         })}
-        {!!d.l && !!d.r && <Field label="¿Con cuál terminó?"><Choice value={d.last ?? 'R'} options={[['L', 'Izquierdo'], ['R', 'Derecho']]} onChange={(last) => patch({ last })} /></Field>}
       </>}
 
       {kind === 'med' && <>
@@ -111,8 +109,8 @@ export function Form({ kind, ev }: { kind: Kind; ev?: Ev }) {
           <Chips items={meds} value={d.name} onPick={(name) => patch({ name, dose: events.find((e) => e.type === 'med' && e.data.name === name)?.data.dose })} />
           <input className="input" aria-label="Medicamento" placeholder="Nombre del medicamento" maxLength={80} value={d.name ?? ''} onChange={(e) => patch({ name: e.target.value })} />
         </Field>
-        {lastMed && <p className="warn">Última dosis de {lastMed.data.name}: {dayName(new Date(lastMed.started_at)).toLowerCase()} a las {hhmm(lastMed.started_at)} ({ago(ms(lastMed.started_at), now)}){lastMed.data.dose ? `, ${lastMed.data.dose}` : ''}{lastMed.created_by_name ? `. La cargó ${lastMed.created_by_name}` : ''}.</p>}
-        <Field label="Dosis (opcional)"><input className="input" aria-label="Dosis" placeholder="Por ejemplo: 2,5 ml" maxLength={60} value={d.dose ?? ''} onChange={(e) => patch({ dose: e.target.value })} /></Field>
+        {lastMed && <p className="warn">Última: {dayName(new Date(lastMed.started_at)).toLowerCase()} {hhmm(lastMed.started_at)}, {ago(ms(lastMed.started_at), now)}</p>}
+        <Field label="Dosis"><input className="input" aria-label="Dosis" placeholder="Por ejemplo: 2,5 ml" maxLength={60} value={d.dose ?? ''} onChange={(e) => patch({ dose: e.target.value })} /></Field>
       </>}
 
       {kind === 'solids' && <Field label="¿Qué comió?">
@@ -131,12 +129,10 @@ export function Form({ kind, ev }: { kind: Kind; ev?: Ev }) {
 
       <Field label={kind === 'feeding' ? (start === null ? 'Terminó' : 'Empezó') : kind === 'sleep' ? 'Se durmió' : 'Hora'}>
         <When key={String(asleep)} value={start} onChange={setStart} />
-        {kind === 'feeding' && start !== null && mins > 0 && <p className="help">Terminó a las {hhmm(start + mins * MIN)}</p>}
       </Field>
       {kind === 'sleep' && !asleep && <Field label="Se despertó"><When value={end} onChange={setEnd} /></Field>}
 
       {kind !== 'note' && <Note value={note} onChange={setNote} />}
-      {ev?.created_by_name && <p className="help">Cargado por {ev.created_by_name}{ev.updated_by_name && ev.updated_by_name !== ev.created_by_name ? `, editado por ${ev.updated_by_name}` : ''}</p>}
     </Page>
   )
 }

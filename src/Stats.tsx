@@ -153,7 +153,6 @@ export function Stats({ tab = 'patron' }: { tab?: string }) {
       </>}
 
       {tab === 'tendencias' && <>
-        <p className="help">Últimos 14 días. El promedio no cuenta hoy ni los días sin registros. Tocá una barra para ver el día.</p>
         <Columns name="Biberón" color="blue" data={col((x) => x.ml)} fmt={(v) => `${num(v, 0)} ml`} />
         <Columns name="Tomas de pecho" color="green" data={col((x) => x.feeds)} fmt={(v) => `${num(v, 1)} tomas`} />
         <Columns name="Tiempo de pecho" color="green" data={col((x) => x.feedMs)} fmt={dur} />

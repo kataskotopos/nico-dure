@@ -3,10 +3,10 @@ import { running } from './kinds'
 import type { Ev, Side } from './types'
 
 /** Toca un lado: arranca, cambia de lado, o pausa si ya estaba corriendo ese. */
-export function toggleSide(e: Ev | undefined, side: Side, startAt = Date.now()) {
+export function toggleSide(e: Ev | undefined, side: Side) {
   const now = Date.now()
   if (!e) {
-    save({ type: 'feeding', started_at: new Date(startAt).toISOString(), ended_at: null, data: { segments: [{ side, start: startAt, end: null }] } })
+    save({ type: 'feeding', started_at: new Date(now).toISOString(), ended_at: null, data: { segments: [{ side, start: now, end: null }] } })
     return
   }
   const was = running(e)

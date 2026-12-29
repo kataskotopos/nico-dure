@@ -1,11 +1,11 @@
-import { ChartColumn, ChevronRight, CloudOff, Moon, Plus, Settings, TriangleAlert } from 'lucide-react'
+import { ChartColumn, ChevronRight, CloudOff, Moon, Settings, TriangleAlert } from 'lucide-react'
 import { finishFeeding, wakeUp } from './actions'
 import { backend } from './backend'
 import { SideButtons } from './Feeding'
 import { KINDS, MAIN, MORE, detail, isActive, lastSide, num, running, sideMs, title } from './kinds'
 import { go } from './router'
 import { useStore } from './store'
-import { addDays, age, ago, clock, dayKey, dayStart, dur, hhmm, ms, useNow } from './time'
+import { age, ago, clock, dayKey, dayStart, dur, ms, useNow } from './time'
 import { Icon } from './ui'
 import type { Ev, Kind } from './types'
 
@@ -30,16 +30,15 @@ export function Home() {
   const feeding = events.find((e) => e.type === 'feeding' && isActive(e))
   const sleeping = events.find((e) => e.type === 'sleep' && isActive(e))
   const now = useNow(feeding && running(feeding) ? 1000 : 20_000)
-  const today = dayStart(now).getTime(), yesterday = addDays(dayStart(now), -1).getTime()
+  const today = dayStart(now).getTime()
   const todays = events.filter((e) => ms(e.started_at) >= today)
-  const yesterdays = events.filter((e) => ms(e.started_at) >= yesterday && ms(e.started_at) < today)
   const fam = profile!.family
   const edit = (id: string) => go('editar/' + id)
   const last = (k: Kind) => events.find((e) => e.type === k)
 
   const since = (k: Kind) => {
     const e = last(k)
-    if (!e) return 'sin registros'
+    if (!e) return ''
     if (k === 'feeding') {
       if (isActive(e)) return 'en curso'
       const s = lastSide(e)
@@ -72,15 +71,15 @@ export function Home() {
 
         {feeding && (
           <section className="active c-green">
-            <div className="active-head"><strong>Lactancia</strong><span>{clock(sideMs(feeding, 'L', now) + sideMs(feeding, 'R', now))} en total</span></div>
+            <div className="active-head"><strong>Lactancia</strong><span>{clock(sideMs(feeding, 'L', now) + sideMs(feeding, 'R', now))}</span></div>
             <SideButtons ev={feeding} />
-            <button className="primary" onClick={() => finishFeeding(feeding, edit)}>Terminar y guardar</button>
+            {!running(feeding) && <button className="primary" onClick={() => finishFeeding(feeding, edit)}>Guardar</button>}
           </section>
         )}
         {sleeping && (
           <section className="active sleeping c-violet">
             <span className="icon"><Moon /></span>
-            <span className="row-text"><strong>Durmiendo</strong><span>{dur(now - ms(sleeping.started_at))} · desde {hhmm(sleeping.started_at)}</span></span>
+            <span className="row-text"><strong>Durmiendo</strong><span>{dur(now - ms(sleeping.started_at))}</span></span>
             <button className="primary" onClick={() => wakeUp(sleeping, edit)}>Se despertó</button>
           </section>
         )}
@@ -89,11 +88,10 @@ export function Home() {
           {MAIN.map((k) => {
             const n = todays.filter((e) => e.type === k).length
             return (
-              <button key={k} className={'card c-' + KINDS[k].color} onClick={() => open(k)}>
-                <span className="card-top"><span className="card-icon">{KINDS[k].icon}</span><span className="plus"><Plus /></span></span>
+              <button key={k} className={'card c-' + KINDS[k].color} aria-label={[KINDS[k].label, since(k), n && `${n} hoy`].filter(Boolean).join(', ')} onClick={() => open(k)}>
+                <span className="card-top"><span className="card-icon">{KINDS[k].icon}</span>{n > 0 && <span className="count">{n}</span>}</span>
                 <strong>{KINDS[k].label}</strong>
                 <span>{since(k)}</span>
-                <span>{n ? `${n} hoy` : 'hoy ninguno'}</span>
               </button>
             )
           })}
@@ -103,10 +101,8 @@ export function Home() {
         </div>
 
         <div className="list-head"><h2>Hoy</h2><button onClick={() => go('diario/' + dayKey(now))}>Diario <ChevronRight /></button></div>
-        {todays.map((e) => <Row key={e.id} e={e} now={now} />)}
-        {!todays.length && <p className="empty">Todavía no hay registros de hoy.</p>}
-        {!!yesterdays.length && <div className="list-head"><h2>Ayer</h2></div>}
-        {yesterdays.map((e) => <Row key={e.id} e={e} now={now} />)}
+        {todays.filter((e) => !isActive(e)).map((e) => <Row key={e.id} e={e} now={now} />)}
+        {!todays.length && <p className="empty">Sin registros</p>}
       </div>
     </div>
   )

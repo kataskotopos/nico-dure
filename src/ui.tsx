@@ -45,24 +45,13 @@ export const Chips = ({ items, value, onPick }: { items: string[]; value?: strin
 /** null = "ahora" (se resuelve al guardar, no al abrir la pantalla) */
 export function When({ value, onChange }: { value: number | null; onChange(t: number | null): void }) {
   const now = useNow(10_000)
-  const [preset, setPreset] = useState<number | null>(value === null ? 0 : null)
   const t = value ?? now
   return (
-    <>
-      <div className="chips">
-        {[0, 5, 15, 30, 60].map((m) => (
-          <button key={m} className="chip" aria-pressed={preset === m}
-            onClick={() => { setPreset(m); onChange(m ? Date.now() - m * MIN : null) }}>
-            {m === 0 ? 'Ahora' : m === 60 ? 'Hace 1 h' : `Hace ${m} min`}
-          </button>
-        ))}
-      </div>
       <label className="input when">
-        <span>{dayName(new Date(t), now)}, {hhmm(t)}</span><em>Cambiar</em>
+        <span>{dayName(new Date(t), now)}, {hhmm(t)}</span>
         <input type="datetime-local" aria-label="Fecha y hora" value={toInput(t)} max={toInput(now + 10 * MIN)}
-          onChange={(e) => { const v = Date.parse(e.target.value); if (!isNaN(v)) { setPreset(null); onChange(v) } }} />
+          onChange={(e) => { const v = Date.parse(e.target.value); if (!isNaN(v)) onChange(v) }} />
       </label>
-    </>
   )
 }
 

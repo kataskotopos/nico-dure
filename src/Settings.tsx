@@ -6,7 +6,7 @@ import { Field, Page } from './ui'
 import type { Invite } from './types'
 
 const pretty = (c: string) => c.replace(/(.{4})(?=.)/g, '$1-')
-const ROLE = { admin: 'Familia', carer: 'Cuidado' } as const
+const ROLE = { admin: 'Familia', carer: 'Niñera' } as const
 
 /** Recorta al centro y achica: queda de unos 20 KB */
 async function shrink(file: File): Promise<string> {
@@ -48,13 +48,12 @@ export function SettingsPage() {
       </Field>}
 
       {admin && <Field label="Invitar">
-        <p className="help">“Familia” ve y carga todo, y además edita el perfil e invita. “Cuidado” ve y carga todo.</p>
         {codes.map((c) => (
           <div key={c.role} className="plain"><span>{ROLE[c.role]}<br /><code>{pretty(c.code)}</code></span><button className="chip" onClick={() => share(c)}>Compartir</button></div>
         ))}
       </Field>}
 
-      <Field label="Quiénes entran">
+      <Field label="Personas">
         {members.map((m) => (
           <div key={m.user_id} className="plain"><span>{m.name}{m.user_id === me.user_id ? ' (vos)' : ''}<br /><small>{ROLE[m.role]}</small></span>
             {admin && m.user_id !== me.user_id && <button className="chip" onClick={() => {
@@ -63,7 +62,6 @@ export function SettingsPage() {
             }}>{confirm === m.user_id ? '¿Seguro? Quitar' : 'Quitar'}</button>}
           </div>
         ))}
-        {admin && <p className="help">Al quitar a alguien, cambia el código de su grupo. Lo que cargó se conserva.</p>}
       </Field>
 
       <button className="chip center" onClick={() => {
