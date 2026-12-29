@@ -1,7 +1,7 @@
 import { Trash2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { wakeUp } from './actions'
-import { DIAPER, KINDS, isActive, num, sideMs, sideName } from './kinds'
+import { DIAPER, DIAPER_ICON, KINDS, isActive, num, sideMs, sideName } from './kinds'
 import { back, go } from './router'
 import { remove, save, toast, useStore } from './store'
 import { HOUR, MIN, ago, dayName, dur, hhmm, ms, useNow } from './time'
@@ -94,7 +94,7 @@ export function Form({ kind, ev }: { kind: Kind; ev?: Ev }) {
         </Field></>}
 
       {kind === 'diaper' && <Field label="¿Cómo estaba?">
-        <Choice grid value={d.state} options={Object.entries(DIAPER) as [keyof typeof DIAPER, string][]} onChange={(state) => patch({ state })} />
+        <Choice grid value={d.state} options={(Object.keys(DIAPER) as (keyof typeof DIAPER)[]).map((k) => [k, DIAPER[k], DIAPER_ICON[k]])} onChange={(state) => patch({ state })} />
       </Field>}
 
       {kind === 'feeding' && <>

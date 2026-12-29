@@ -69,12 +69,13 @@ strong { font-weight: 650 }
 .active.sleeping { display: flex; align-items: center } .active.sleeping .primary { flex: none; width: auto; min-height: 48px; font-size: 15px; padding: 0 18px }
 
 /* Lactancia */
-.timers { display: grid; grid-template-columns: 1fr 1fr; gap: 14px }
-.timer { display: grid; gap: 12px; justify-items: center }
-.timer-time { font-size: clamp(27px, 8.4vw, 36px); font-weight: 300; line-height: 1.1; font-variant-numeric: tabular-nums; color: var(--ink2) } .timer.on .timer-time { color: var(--ct); font-weight: 400 }
-.timer button { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; max-width: 190px; min-height: 64px; padding: 0 10px; border-radius: 32px; border: 2px solid var(--ct); background: var(--card); color: var(--ct); font-weight: 650; font-size: 17px; box-shadow: var(--shadow) } .timer button svg { width: 22px; height: 22px }
+.timers { display: flex; justify-content: space-around; gap: 14px }
+.timer { flex: 0 1 150px; display: grid; gap: 12px; justify-items: center }
+.timer-time { font-size: clamp(26px, 7.9vw, 34px); font-weight: 300; line-height: 1.1; font-variant-numeric: tabular-nums; color: var(--ink2) } .timer.on .timer-time { color: var(--ct); font-weight: 400 }
+.timer button { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 60px; padding: 0 8px; border-radius: 30px; border: 2px solid var(--ct); background: var(--card); color: var(--ct); font-weight: 650; font-size: 17px; box-shadow: var(--shadow) } .timer button svg { width: 22px; height: 22px }
 .timer.on button { background: var(--ct); color: var(--bg) } .timer.on button svg { width: 16px; height: 16px }
-.or { text-align: center; text-transform: uppercase; font-size: 13px; letter-spacing: .04em; color: var(--ink2); margin-top: 6px }
+.or { text-align: center; text-transform: uppercase; font-size: 13px; letter-spacing: .04em; color: var(--ink2) }
+.timer-box { display: grid; gap: 22px; margin: 6px -18px 0; padding: 0 18px 30px; border-bottom: 1px solid var(--line) }
 
 /* Formularios */
 .page { min-height: 100dvh; display: flex; flex-direction: column }
@@ -146,3 +147,6 @@ strong { font-weight: 650 }
 .crop { position: fixed; inset: 0; z-index: 8; display: grid; place-content: center; justify-items: center; gap: 28px; padding: 24px; background: var(--bg) }
 .crop-view { position: relative; overflow: hidden; border-radius: 50%; background: #6eabf0; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none } .crop-view img { position: absolute; left: 0; top: 0; max-width: none; pointer-events: none; -webkit-touch-callout: none }
 .crop input { width: 280px; height: 44px; accent-color: var(--accent) } .crop-foot { display: flex; gap: 10px; width: 280px }
+.page:has(.timer-box), .active:has(.timers) { --ct: #0f8f45 } .page:has(.timer-box) .primary:not(:disabled), .timer.on button { background: #32d16f; color: #fff; border-color: #32d16f } .timer button { border-color: #32d16f }
+[data-theme=dark] .page:has(.timer-box), [data-theme=dark] .active:has(.timers) { --ct: var(--green-t) } [data-theme=dark] .page:has(.timer-box) .primary:not(:disabled), [data-theme=dark] .timer.on button { background: #2fb866 }
+.choice button:disabled { opacity: 1 } .choice.grid button:has(svg) { display: grid; justify-items: center; align-content: center; gap: 6px; min-height: 104px } .choice.grid svg { width: 34px; height: 34px; color: var(--ct) }

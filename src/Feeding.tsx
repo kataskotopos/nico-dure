@@ -4,7 +4,7 @@ import { discard, finishFeeding, toggleSide } from './actions'
 import { KINDS, isActive, running, sideMs, sideName } from './kinds'
 import { back, go } from './router'
 import { save, toast, useStore } from './store'
-import { MIN, clock, useNow } from './time'
+import { MIN, clock, dayName, hhmm, ms, useNow } from './time'
 import { Choice, Field, Note, Page, When } from './ui'
 import type { Ev, Side } from './types'
 
@@ -31,10 +31,14 @@ export function FeedingPage() {
   const now = useNow(10_000)
   const [start, setStart] = useState<number | null>(null)
   const [end, setEnd] = useState<number | null>(null)
-  const [side, setSide] = useState<Side | 'both'>()
+  const [side, setSide] = useState<Side | 'both'>('L')
   const [note, setNote] = useState(ev?.note ?? '')
   const s = start ?? now, e = end ?? now
-  const ready = !!ev || (!!side && e > s && e <= now + 10 * MIN)
+  const ready = !!ev || (e >= s && e <= now + 10 * MIN)
+  // Con el temporizador en marcha los campos quedan en su lugar y muestran lo que va pasando
+  const on = ev && running(ev), used = ev && (['L', 'R'] as Side[]).filter((x) => sideMs(ev, x, now) > 0 || on === x)
+  const stop = ev?.data.segments?.at(-1)?.end ?? now
+  const first = ev?.data.segments?.[0]?.start
 
   const done = () => {
     if (ev) {
@@ -56,13 +60,17 @@ export function FeedingPage() {
     <Page kind="feeding" title={KINDS.feeding.label} footer={<>
       {ev && <button className="ghost" aria-label="Borrar" onClick={() => { discard(ev); back() }}><Trash2 /></button>}
       <button className="primary" disabled={!ready} onClick={done}>Guardar</button></>}>
-      {!ev && <>
-        <Field label="Inicio"><When value={start} onChange={setStart} /></Field>
-        <Field label="Fin"><When value={end} onChange={setEnd} /></Field>
-        <Field label="Pecho"><Choice<Side | 'both'> value={side} options={[['L', 'Izquierdo'], ['R', 'Derecho'], ['both', 'Ambos']]} onChange={setSide} /></Field>
-        <p className="or">o iniciar un temporizador</p>
-      </>}
-      <SideTimers ev={ev} />
+      <Field label="Inicio">{ev
+        ? <When value={ms(ev.started_at)} onChange={(t) => t !== null && save({ ...ev, started_at: new Date(Math.min(t, first ?? t)).toISOString() })} />
+        : <When value={start} onChange={setStart} />}</Field>
+      <Field label="Fin">{ev
+        ? <div className="input when"><span>{on ? 'En curso' : `${dayName(new Date(stop), now)}, ${hhmm(stop)}`}</span></div>
+        : <When value={end} onChange={setEnd} />}</Field>
+      <Field label="Pecho"><Choice<Side | 'both'> disabled={!!ev} value={used ? (used.length > 1 ? 'both' : used[0]) : side} options={[['L', 'Izquierdo'], ['R', 'Derecho'], ['both', 'Ambos']]} onChange={setSide} /></Field>
+      <div className="timer-box">
+        <p className="or">{ev ? 'Temporizador' : 'o iniciar un temporizador'}</p>
+        <SideTimers ev={ev} />
+      </div>
       <Note value={note} onChange={setNote} />
     </Page>
   )

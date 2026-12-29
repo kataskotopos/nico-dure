@@ -26,13 +26,13 @@ export const Field = ({ label, children }: { label: string; children: ReactNode 
   <section className="field"><h2>{label}</h2>{children}</section>
 )
 
-export function Choice<T extends string>({ value, options, onChange, grid }: {
-  value: T | undefined; options: [T, string][]; onChange(v: T): void; grid?: boolean
+export function Choice<T extends string>({ value, options, onChange, grid, disabled }: {
+  value: T | undefined; options: [T, string, ReactNode?][]; onChange(v: T): void; grid?: boolean; disabled?: boolean
 }) {
   return (
     <div className={'choice' + (grid ? ' grid' : '')} role="radiogroup">
-      {options.map(([v, l]) => (
-        <button key={v} role="radio" aria-checked={v === value} onClick={() => onChange(v)}>{l}</button>
+      {options.map(([v, l, icon]) => (
+        <button key={v} role="radio" aria-checked={v === value} disabled={disabled} onClick={() => onChange(v)}>{icon}{l}</button>
       ))}
     </div>
   )

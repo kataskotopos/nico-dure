@@ -42,6 +42,15 @@ export const num = (n: number, dec = 2) => n.toLocaleString('es-AR', { maximumFr
 export const sideName: Record<Side, string> = { L: 'Izquierdo', R: 'Derecho' }
 export const DIAPER = { mojado: 'Mojado', sucio: 'Sucio', mixto: 'Mixto', limpio: 'Limpio' } as const
 
+const drop = 'M12 3s6 6.2 6 10.5a6 6 0 0 1-12 0C6 9.2 12 3 12 3Z'
+const poop = 'M12.5 3c.6 2-3.5 2.6-3.5 5.2 0 .3 0 .5.1.8H9a2.9 2.9 0 0 0-2.2 4.8A3.7 3.7 0 0 0 6.900 21h10.200a3.700 3.700 0 0 0 .1-7.200A2.900 2.900 0 0 0 15 9c.7-2.500-.3-4.900-2.500-6Z'
+export const DIAPER_ICON = {
+  mojado: svg(<path d={drop} />),
+  sucio: svg(<path d={poop} />),
+  mixto: svg(<><path d={drop} transform="translate(-2.6 -1) scale(.68)" /><path d={poop} transform="translate(8.2 7.800) scale(.68)" /></>),
+  limpio: svg(<><path d="M11 4l1.900 5.100L18 11l-5.100 1.900L11 18l-1.900-5.100L4 11l5.100-1.900Z" /><path d="M18.500 3v4M16.500 5h4M18.500 17v3M17 18.500h3" /></>),
+}
+
 export const isActive = (e: Ev) => !e.ended_at && (e.type === 'feeding' || e.type === 'sleep')
 
 /** ms acumulados por lado, contando el tramo que está corriendo */
@@ -68,7 +77,7 @@ export function detail(e: Ev, now: number): string {
   switch (e.type) {
     case 'feeding': {
       const l = sideMs(e, 'L', now), r = sideMs(e, 'R', now)
-      return [l > 0 && `Izq ${short(l)}`, r > 0 && `Der ${short(r)}`, d.both && `Ambos ${short(d.both * 1000)}`].filter(Boolean).join(' + ')
+      return [l > 0 && `Izq ${short(l)}`, r > 0 && `Der ${short(r)}`, d.both && `Ambos ${short(d.both * 1000)}`].filter(Boolean).join(' + ') || (d.both === 0 ? 'Ambos' : lastSide(e) ? sideName[lastSide(e)!] : '')
     }
     case 'sleep': return e.ended_at ? `${dur(ms(e.ended_at) - ms(e.started_at))} · hasta ${hhmm(e.ended_at)}` : 'Durmiendo'
     case 'head': return `${num(d.value ?? 0, 1)} cm`
