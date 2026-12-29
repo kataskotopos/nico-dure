@@ -29,6 +29,11 @@ Los códigos y los datos del bebé no van en este repositorio.
   iOS no comparte la sesión entre Safari y la app instalada.
 - **Android:** abrir en Chrome, menú, *Agregar a la pantalla principal*.
 
+## Traer el historial de Mi bebé
+
+En Ajustes, *Importar de Mi bebé*, elegir el CSV que exporta esa app. Importar dos veces el mismo archivo no duplica.
+Ese archivo no va en este repositorio.
+
 ## Desarrollo
 
 ```bash

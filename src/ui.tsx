@@ -7,7 +7,7 @@ import type { Kind } from './types'
 
 export const Icon = ({ kind }: { kind: Kind }) => <span className={'icon c-' + KINDS[kind].color}>{KINDS[kind].icon}</span>
 
-export function Page({ title, kind, children, footer }: { title: string; kind?: Kind; children: ReactNode; footer?: ReactNode }) {
+export function Page({ title, kind, children, footer, sub }: { title: string; kind?: Kind; sub?: ReactNode; children: ReactNode; footer?: ReactNode }) {
   return (
     <div className={'page' + (kind ? ' c-' + KINDS[kind].color : '')}>
       <header className="bar">
@@ -15,6 +15,7 @@ export function Page({ title, kind, children, footer }: { title: string; kind?: 
         <h1>{kind && <span className="bar-icon">{KINDS[kind].icon}</span>}{title}</h1>
         <span className="bar-pad" />
       </header>
+      {sub}
       <main className="body">{children}</main>
       {footer && <footer className="foot">{footer}</footer>}
     </div>

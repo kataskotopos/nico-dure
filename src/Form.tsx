@@ -8,7 +8,7 @@ import { HOUR, MIN, ago, dayName, dur, hhmm, ms, useNow } from './time'
 import { Chips, Choice, Field, Note, Page, Stepper, When } from './ui'
 import type { Ev, EvData, Kind, Side } from './types'
 
-const LIMITS: Partial<Record<Kind, [number, number]>> = { temp: [30, 45], weight: [0.5, 60], height: [30, 150] }
+const LIMITS: Partial<Record<Kind, [number, number]>> = { temp: [30, 45], weight: [0.5, 60], height: [30, 150], head: [25, 65] }
 
 /** Valores usados antes, sin repetir, del más reciente al más viejo */
 const recent = <T,>(events: Ev[], type: Kind, get: (e: Ev) => T | undefined, n: number) =>
@@ -27,7 +27,7 @@ export function Form({ kind, ev }: { kind: Kind; ev?: Ev }) {
     if (ev) return ev.data
     if (kind === 'bottle') return { milk: prev?.data.milk ?? 'formula', ml: prev?.data.ml }
     if (kind === 'diaper') return {}
-    if (kind === 'weight' || kind === 'height') return { value: prev?.data.value }
+    if (kind === 'weight' || kind === 'height' || kind === 'head') return { value: prev?.data.value }
     return {}
   })
   const patch = (p: EvData) => setD((x) => ({ ...x, ...p }))
@@ -121,6 +121,9 @@ export function Form({ kind, ev }: { kind: Kind; ev?: Ev }) {
       {kind === 'temp' && <Field label="Temperatura"><Stepper label="grados" unit="°C" step={0.1} dec={1} value={d.value} placeholder="36,5" onChange={(value) => patch({ value: d.value === undefined && value !== undefined && value <= 0.1 ? 36.5 : value })} /></Field>}
       {kind === 'weight' && <Field label="Peso"><Stepper label="kilos" unit="kg" step={0.05} dec={3} value={d.value} placeholder="0,00" onChange={(value) => patch({ value })} /></Field>}
       {kind === 'height' && <Field label="Largo"><Stepper label="centímetros" unit="cm" step={0.5} dec={1} value={d.value} placeholder="0" onChange={(value) => patch({ value })} /></Field>}
+
+      {kind === 'head' && <Field label="Circunferencia de cabeza"><Stepper label="centímetros" unit="cm" step={0.5} dec={1} value={d.value} placeholder="0" onChange={(value) => patch({ value })} /></Field>}
+      {kind === 'pump' && <Field label="Cantidad"><Stepper label="mililitros" unit="ml" step={10} value={d.ml} onChange={(ml) => patch({ ml })} /></Field>}
 
       {kind === 'sleep' && !ev && <Choice value={asleep ? 'now' : 'past'} options={[['now', 'Se durmió'], ['past', 'Ya se despertó']]}
         onChange={(v) => { setAsleep(v === 'now'); if (v === 'past' && start === null) setStart(Date.now() - HOUR) }} />}

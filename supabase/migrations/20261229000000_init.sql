@@ -8,6 +8,7 @@ create table public.families (
   id uuid primary key default gen_random_uuid(),
   baby_name text not null check (length(baby_name) between 1 and 60),
   birth_date date not null,
+  sex text not null default 'M' check (sex in ('M', 'F')), -- para las curvas de la OMS
   photo text check (photo is null or (length(photo) < 200000 and photo like 'data:image/jpeg;base64,%')),
   created_at timestamptz not null default now()
 );
@@ -105,7 +106,7 @@ create policy "editar registros" on public.events for update to authenticated
   using (family_id = (select private.my_family())) with check (family_id = (select private.my_family()));
 
 revoke all on public.families, public.members, public.events from public, anon, authenticated;
-grant select, update (baby_name, birth_date, photo) on public.families to authenticated;
+grant select, update (baby_name, birth_date, sex, photo) on public.families to authenticated;
 grant select on public.members to authenticated;
 grant select, insert, update on public.events to authenticated;
 grant usage on schema private to authenticated;

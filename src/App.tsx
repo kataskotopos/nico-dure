@@ -2,11 +2,12 @@ import { useEffect, useState } from 'react'
 import { backend } from './backend'
 import { FeedingPage } from './Feeding'
 import { Form } from './Form'
-import { Home } from './Home'
+import { AddPage, Home } from './Home'
 import { KINDS } from './kinds'
 import { replace, useRoute } from './router'
 import { SettingsPage } from './Settings'
-import { Diary, Stats } from './Stats'
+import { Diary } from './Diary'
+import { DayPage, Stats } from './Stats'
 import { closeToast, join, start, useStore } from './store'
 import type { Kind } from './types'
 
@@ -36,13 +37,15 @@ function Join() {
 }
 
 function Screen() {
-  const [a, b] = useRoute()
+  const [a, b, c] = useRoute()
   const { events } = useStore()
   if (a === 'pecho') return <FeedingPage />
   if (a === 'nuevo' && b in KINDS) return <Form key={'n' + b} kind={b as Kind} />
   if (a === 'editar') { const ev = events.find((e) => e.id === b); if (ev) return <Form key={b} kind={ev.type} ev={ev} /> }
-  if (a === 'diario') return <Diary day={b} />
-  if (a === 'stats') return <Stats tab={b} />
+  if (a === 'diario') return <Diary filter={b} />
+  if (a === 'dia') return <DayPage day={b} />
+  if (a === 'agregar') return <AddPage />
+  if (a === 'stats') return <Stats tab={b} sub={c} />
   if (a === 'ajustes') return <SettingsPage />
   return <Home />
 }
@@ -51,7 +54,8 @@ export function App() {
   const { ready, profile, toast } = useStore()
   const route = useRoute().join('/')
   useEffect(() => { void start() }, [])
-  useEffect(() => { window.scrollTo(0, 0) }, [route])
+  const screen = route.split('/')[0]
+  useEffect(() => { window.scrollTo(0, 0) }, [screen])
   return (
     <>
       {!ready ? <div className="join"><img src="/icon.svg" alt="Cargando" /></div> : profile ? <Screen /> : <Join />}

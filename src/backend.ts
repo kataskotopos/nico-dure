@@ -11,6 +11,7 @@ export interface Backend {
   leave(): Promise<void>
   pull(since: string | null): Promise<Ev[]>
   push(e: Ev): Promise<Ev>
+  pushMany(rows: Ev[]): Promise<void>
   updateFamily(id: string, patch: Partial<Family>): Promise<void>
   invites(): Promise<Invite[]>
   removeMember(userId: string): Promise<void>
@@ -36,7 +37,7 @@ function supabaseBackend(url: string, key: string): Backend {
       const members = ok(await sb.from('members').select('user_id,name,role').order('created_at'))!
       const me = members.find((m) => m.user_id === session.user.id)
       if (!me) return null
-      const family = ok(await sb.from('families').select('id,baby_name,birth_date,photo').single())
+      const family = ok(await sb.from('families').select('id,baby_name,birth_date,sex,photo').single())
       return { family, members, me } as Profile
     },
     async join(code, name) {
@@ -63,6 +64,12 @@ function supabaseBackend(url: string, key: string): Backend {
       return ok(await sb.from('events')
         .upsert({ id, family_id, type, started_at, ended_at, data, note, deleted_at })
         .select(EV).single()) as Ev
+    },
+    async pushMany(rows) {
+      for (let i = 0; i < rows.length; i += 500) {
+        ok(await sb.from('events').upsert(rows.slice(i, i + 500).map(({ id, family_id, type, started_at, ended_at, data, note, deleted_at }) =>
+          ({ id, family_id, type, started_at, ended_at, data, note, deleted_at }))))
+      }
     },
     async updateFamily(id, patch) { ok(await sb.from('families').update(patch).eq('id', id)) },
     async invites() { return ok(await sb.rpc('my_invites')) as Invite[] },
@@ -96,7 +103,7 @@ function demoBackend(): Backend {
       const db = read()
       const me = { user_id: 'yo', name, role: 'admin' as const }
       const birth = new Date(Date.now() - 160 * 864e5).toISOString().slice(0, 10)
-      db.profile = { me, members: [me], family: db.profile?.family ?? { id: 'demo', baby_name: 'Bebé', birth_date: birth, photo: null } }
+      db.profile = { me, members: [me], family: db.profile?.family ?? { id: 'demo', baby_name: 'Bebé', birth_date: birth, sex: 'M', photo: null } }
       write(db)
     },
     async leave() { localStorage.removeItem(K) },
@@ -107,6 +114,13 @@ function demoBackend(): Backend {
       db.events = [...db.events.filter((x) => x.id !== e.id), saved]
       write(db)
       return saved
+    },
+    async pushMany(rows) {
+      const db = read(), at = new Date().toISOString()
+      const all = new Map(db.events.map((e) => [e.id, e]))
+      for (const e of rows) all.set(e.id, { ...e, updated_at: at })
+      db.events = [...all.values()]
+      write(db)
     },
     async updateFamily(_id, patch) {
       const db = read()

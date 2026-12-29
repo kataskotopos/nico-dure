@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react'
 import { backend } from './backend'
-import { leave, sync, toast, updateFamily, useStore } from './store'
+import { parseExport } from './importCsv'
+import { toggleFav, useFavs } from './favs'
+import { ALL, KINDS } from './kinds'
+import { importAll, leave, sync, toast, updateFamily, useStore } from './store'
 import { dayKey } from './time'
-import { Field, Page } from './ui'
+import { Choice, Field, Page } from './ui'
 import type { Invite } from './types'
 
 const pretty = (c: string) => c.replace(/(.{4})(?=.)/g, '$1-')
@@ -18,7 +21,10 @@ async function shrink(file: File): Promise<string> {
 }
 
 export function SettingsPage() {
-  const { profile, pending } = useStore()
+  const { profile, pending, events } = useStore()
+  const favs = useFavs()
+  const [file, setFile] = useState<Awaited<ReturnType<typeof parseExport>> | null>(null)
+  const [busy, setBusy] = useState(false)
   const { family, me, members } = profile!
   const admin = me.role === 'admin'
   const [name, setName] = useState(family.baby_name)
@@ -28,6 +34,12 @@ export function SettingsPage() {
   const load = () => { if (admin) backend.invites().then(setCodes, () => {}) }
   useEffect(load, [admin])
   const attempt = (f: () => Promise<unknown>, done: string) => f().then(() => toast(done), () => toast('No se pudo. Revisá la conexión.'))
+
+  const run = async (replace: boolean) => {
+    setBusy(true)
+    await attempt(() => importAll(file!, replace), `${file!.length} registros importados`)
+    setBusy(false); setFile(null)
+  }
 
   const share = async (c: Invite) => {
     const text = `Para entrar a la app de ${family.baby_name}: abrí ${location.origin} y poné este código: ${pretty(c.code)}`
@@ -45,7 +57,12 @@ export function SettingsPage() {
         <input className="input" aria-label="Nombre" maxLength={60} value={name} onChange={(e) => setName(e.target.value)} />
         <input className="input" aria-label="Fecha de nacimiento" type="date" max={dayKey(Date.now())} value={birth} onChange={(e) => setBirth(e.target.value)} />
         {(name !== family.baby_name || birth !== family.birth_date) && <button className="primary" disabled={!name.trim() || !birth} onClick={() => attempt(() => updateFamily({ baby_name: name.trim(), birth_date: birth }), 'Guardado')}>Guardar</button>}
+        <Choice value={family.sex ?? 'M'} options={[['M', 'Nene'], ['F', 'Nena']]} onChange={(sex) => void attempt(() => updateFamily({ sex }), 'Guardado')} />
       </Field>}
+
+      <Field label="Favoritos">
+        <div className="chips">{ALL.map((k) => <button key={k} className={'chip c-' + KINDS[k].color} aria-pressed={favs.includes(k)} onClick={() => toggleFav(k)}>{KINDS[k].label}</button>)}</div>
+      </Field>
 
       {admin && <Field label="Invitar">
         {codes.map((c) => (
@@ -63,6 +80,16 @@ export function SettingsPage() {
           </div>
         ))}
       </Field>
+
+      {admin && <Field label="Importar de Mi bebé">
+        {file ? <>
+          <p>{file.length} registros en el archivo.</p>
+          <button className="primary" disabled={busy} onClick={() => run(true)}>{busy ? 'Importando…' : events.length ? `Borrar los ${events.length} actuales e importar` : 'Importar'}</button>
+          {events.length > 0 && !busy && <button className="chip center" onClick={() => run(false)}>Importar sin borrar</button>}
+        </> : <label className="input file">Elegir archivo CSV
+          <input type="file" accept=".csv,text/csv,text/comma-separated-values" onChange={(e) => { const f = e.target.files?.[0]; if (f) f.text().then((t) => parseExport(t, family.id)).then(setFile, () => toast('No pude leer ese archivo')) }} />
+        </label>}
+      </Field>}
 
       <button className="chip center" onClick={() => {
         if (confirm !== 'leave') return setConfirm('leave')

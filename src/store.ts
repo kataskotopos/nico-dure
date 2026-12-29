@@ -202,6 +202,18 @@ function enqueue(e: Ev) {
   const run = flushing
   void (run ? run.then(flush) : flush())
 }
+/** Carga en bloque. Con `replace` borra antes todo lo que no venga en el archivo. */
+export async function importAll(items: (Draft & { id: string })[], replace: boolean) {
+  const p = state.profile!, now = new Date().toISOString()
+  await flush()
+  if (Object.keys(outbox).length) throw new Error('hay registros sin enviar')
+  const ids = new Set(items.map((i) => i.id))
+  const rows: Ev[] = items.map((i) => ({ ...i, note: i.note ?? null, family_id: p.family.id, created_by_name: '', updated_by_name: '', updated_at: now, deleted_at: null }))
+  if (replace) for (const e of state.events) if (!ids.has(e.id)) rows.push({ ...e, deleted_at: now })
+  await backend.pushMany(rows)
+  await sync()
+}
+
 export function remove(e: Ev) {
   enqueue({ ...e, deleted_at: new Date().toISOString() })
   toast('Registro borrado', { label: 'Deshacer', run: () => enqueue({ ...e, deleted_at: null }) })

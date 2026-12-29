@@ -1,4 +1,4 @@
-import { Bath, Moon, Pill, Ruler, Scale, Soup, StickyNote, Thermometer } from 'lucide-react'
+import { Bath, CircleDashed, Moon, Pill, Ruler, Scale, Soup, StickyNote, Thermometer } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { dur, hhmm, ms } from './time'
 import type { Ev, Kind, Side } from './types'
@@ -9,6 +9,8 @@ const svg = (d: ReactNode) => (
 const Feeding = svg(<><circle cx="12" cy="5" r="3" /><path d="M7.5 10.5C5 12 4 15 4 17.5 4 20 6 21 8.500 21h7c2.500 0 4.500-1 4.500-3.500 0-2.500-1-5.500-3.500-7" /><circle cx="14.500" cy="14" r="2.500" /><path d="M12.300 15.500C10 17.500 8.500 17 7.500 16M9 21c3 0 6-1 7.500-4" /></>)
 const Bottle = svg(<g transform="rotate(35 12 12)"><path d="M10.500 5.500V4a1.500 1.500 0 0 1 3 0v1.500" /><rect x="7.500" y="5.500" width="9" height="3" rx="1" /><path d="M8 8.500v11a2.500 2.500 0 0 0 2.500 2.500h3a2.500 2.500 0 0 0 2.500-2.500v-11M8 12.500h3M8 15.500h3M8 18.500h3" /></g>)
 const Diaper = svg(<><path d="M3 6h18v4c0 5-4 8.500-6 8.500H9C7 18.500 3 15 3 10Z" /><path d="M3 10h18M3.500 12.500c3.500 0 5.500 2.500 5.500 6M20.500 12.500c-3.500 0-5.500 2.500-5.500 6" /></>)
+
+const Pump = svg(<><path d="M4 4l6 4v4L4 9ZM10 9h4M14 7h4v5h-4zM8 21h9l-1-7H9ZM12 12v2" /></>)
 
 export interface KindInfo { label: string; icon: ReactNode; color: string }
 const lu = { strokeWidth: 1.8 } as const
@@ -23,10 +25,18 @@ export const KINDS: Record<Kind, KindInfo> = {
   bath: { label: 'Baño', icon: <Bath {...lu} />, color: 'violet' },
   weight: { label: 'Peso', icon: <Scale {...lu} />, color: 'rose' },
   height: { label: 'Largo', icon: <Ruler {...lu} />, color: 'rose' },
+  head: { label: 'Cabeza', icon: <CircleDashed {...lu} />, color: 'rose' },
+  pump: { label: 'Bombeo', icon: Pump, color: 'green' },
   note: { label: 'Nota', icon: <StickyNote {...lu} />, color: 'gray' },
 }
-export const MAIN: Kind[] = ['feeding', 'bottle', 'diaper', 'med']
-export const MORE: Kind[] = ['sleep', 'solids', 'temp', 'bath', 'weight', 'height', 'note']
+export const GROUPS: [string, Kind[]][] = [
+  ['Alimento', ['feeding', 'bottle', 'solids', 'pump']],
+  ['Cuidados', ['diaper', 'sleep', 'bath']],
+  ['Salud', ['med', 'temp']],
+  ['Crecimiento', ['weight', 'height', 'head']],
+  ['Otros', ['note']],
+]
+export const ALL = GROUPS.flatMap(([, k]) => k)
 
 export const num = (n: number, dec = 2) => n.toLocaleString('es-AR', { maximumFractionDigits: dec })
 export const sideName: Record<Side, string> = { L: 'Izquierdo', R: 'Derecho' }
@@ -59,6 +69,8 @@ export function detail(e: Ev, now: number): string {
       return [l > 0 && `Izq ${short(l)}`, r > 0 && `Der ${short(r)}`].filter(Boolean).join(' + ')
     }
     case 'sleep': return e.ended_at ? `${dur(ms(e.ended_at) - ms(e.started_at))} · hasta ${hhmm(e.ended_at)}` : 'Durmiendo'
+    case 'head': return `${num(d.value ?? 0, 1)} cm`
+    case 'pump':
     case 'bottle': return d.ml ? `${num(d.ml)} ml` : ''
     case 'med': return d.dose ?? ''
     case 'solids': return d.name ?? ''

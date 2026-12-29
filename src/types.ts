@@ -1,6 +1,6 @@
 export type Kind =
   | 'feeding' | 'bottle' | 'diaper' | 'med' | 'sleep' | 'solids'
-  | 'temp' | 'bath' | 'weight' | 'height' | 'note'
+  | 'temp' | 'bath' | 'weight' | 'height' | 'head' | 'pump' | 'note'
 
 export type Side = 'L' | 'R'
 export interface Segment { side: Side; start: number; end: number | null }
@@ -16,6 +16,7 @@ export interface EvData {
   state?: 'mojado' | 'sucio' | 'mixto' | 'limpio'
   name?: string
   dose?: string
+  imported?: boolean // vino del historial de la otra app: no se sabe quién lo cargó
   value?: number // temperatura, peso, largo
 }
 
@@ -33,7 +34,7 @@ export interface Ev {
   deleted_at: string | null
 }
 
-export interface Family { id: string; baby_name: string; birth_date: string; photo: string | null }
+export interface Family { id: string; baby_name: string; birth_date: string; sex: 'M' | 'F'; photo: string | null }
 export interface Member { user_id: string; name: string; role: 'admin' | 'carer' }
 export interface Profile { family: Family; members: Member[]; me: Member }
 export interface Invite { role: 'admin' | 'carer'; code: string }
