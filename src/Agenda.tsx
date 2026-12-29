@@ -1,9 +1,9 @@
-import { Bell, Check, Trash2, X } from 'lucide-react'
+import { Bell, Check, ChevronLeft, ChevronRight, Trash2, X } from 'lucide-react'
 import { useState } from 'react'
 import { agendaOn, dismiss, feedOn, notices, pushOff, pushOn, setPrefs, useAlerts } from './alerts'
 import { backend } from './backend'
 import { KINDS, num } from './kinds'
-import { back, go } from './router'
+import { back, go, replace } from './router'
 import { remove, save, toast, useStore } from './store'
 import { HOUR, addDays, age, dayKey, dayName, dayStart, dur, fromKey, hhmm, ms, toInput, useNow } from './time'
 import { Choice, Field, Icon, Note, Page, Stepper } from './ui'
@@ -58,7 +58,49 @@ function Carnet({ list, now }: { list: Ev[]; now: number }) {
   ))}</div>
 }
 
-export function HealthPage() {
+const cap = (s: string) => s[0].toUpperCase() + s.slice(1)
+
+/** El mes va en la dirección: al volver de editar algo se sigue en el mismo */
+function Calendar({ list, now, month }: { list: Ev[]; now: number; month?: string }) {
+  const first = month && /^\d{4}-(0[1-9]|1[0-2])$/.test(month) ? fromKey(month + '-01') : new Date(new Date(now).getFullYear(), new Date(now).getMonth(), 1)
+  const [sel, setSel] = useState<string | null>(null)
+  const key = dayKey(first).slice(0, 7), today = dayKey(now)
+  const show = (d: Date) => { setSel(null); replace('ficha/calendario/' + dayKey(d).slice(0, 7)) }
+  const move = (n: number) => show(new Date(first.getFullYear(), first.getMonth() + n, 1))
+  const by = new Map<string, Ev[]>()
+  for (const e of list) { const k = dayKey(ms(e.started_at)); by.set(k, [...(by.get(k) ?? []), e]) }
+  const inMonth = list.filter((e) => dayKey(ms(e.started_at)).startsWith(key))
+  const items = sel ? by.get(sel) ?? [] : inMonth
+  const next = list.find((e) => dayKey(ms(e.started_at)).slice(0, 7) > key)
+  const days = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate()
+  const state = (e: Ev) => (e.type === 'turno' ? 'c-blue' : e.data.done ? 'c-teal' : late(e, now) ? 'c-rose todo' : 'c-teal todo')
+  return <>
+    <section className="panel calendar">
+      <div className="daynav">
+        <button className="round" onClick={() => move(-1)} aria-label="Mes anterior"><ChevronLeft /></button>
+        <h2 aria-live="polite">{cap(first.toLocaleDateString('es-AR', { month: 'long' }))} {first.getFullYear()}</h2>
+        <button className="round" onClick={() => move(1)} aria-label="Mes siguiente"><ChevronRight /></button>
+      </div>
+      <div className="month">
+        {['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((d, i) => <small key={i} aria-hidden="true">{d}</small>)}
+        {Array.from({ length: days }, (_, i) => {
+          const k = `${key}-${String(i + 1).padStart(2, '0')}`, evs = by.get(k)
+          const style = i ? undefined : { gridColumnStart: ((first.getDay() + 6) % 7) + 1 }, cls = k === today ? 'today' : undefined
+          if (!evs) return <span key={k} className={cls} style={style}>{i + 1}</span>
+          return <button key={k} className={cls} style={style} aria-pressed={sel === k} aria-label={`${i + 1}: ${evs.map((e) => e.data.name).join(', ')}`} onClick={() => setSel(sel === k ? null : k)}>
+            {i + 1}<i>{evs.slice(0, 4).map((e) => <b key={e.id} className={state(e)} />)}</i>
+          </button>
+        })}
+      </div>
+    </section>
+    {items.map((e) => <Item key={e.id} e={e} now={now} dated />)}
+    {!inMonth.length && <p className="empty">Nada este mes</p>}
+    {!inMonth.length && next && <button className="chip center" onClick={() => show(new Date(next.started_at))}>Ir a {new Date(next.started_at).toLocaleDateString('es-AR', { month: 'long', year: 'numeric' })}</button>}
+    <div className="chips center"><button className="chip" onClick={() => go('nuevo/turno')}>+ Turno</button><button className="chip" onClick={() => go('nuevo/vacuna')}>+ Vacuna</button></div>
+  </>
+}
+
+export function HealthPage({ view, month }: { view?: string; month?: string }) {
   const { agenda, events, profile } = useStore()
   const now = useNow(60_000)
   const [old, setOld] = useState(false)
@@ -82,6 +124,8 @@ export function HealthPage() {
         <div><img src={fam.photo ?? '/icon.svg'} alt="" /><p><strong>{fam.baby_name}</strong><span>{age(fam.birth_date, now)}</span><span>Nació el {fromKey(fam.birth_date).toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' })}</span></p></div>
         <div className="ficha-nums">{measure('weight', 'kg', 2)}{measure('height', 'cm', 1)}{measure('head', 'cm', 1)}</div>
       </section>
+      <Choice value={view === 'calendario' ? 'calendario' : 'lista'} options={[['lista', 'Lista'], ['calendario', 'Calendario']]} onChange={(v) => replace(v === 'lista' ? 'ficha' : 'ficha/calendario')} />
+      {view === 'calendario' ? <Calendar list={asc} now={now} month={month} /> : <>
       {days.length > 0 && <Field label="Próximas vacunas">
         {days.slice(0, soon).map((list) => (
           <div key={list[0].id} className="vaccine-day">
@@ -99,6 +143,7 @@ export function HealthPage() {
         {vaccines.length > 0 && <Carnet list={vaccines} now={now} />}
         <button className="chip center" onClick={() => go('nuevo/vacuna')}>+ Vacuna</button>
       </Field>
+      </>}
     </Page>
   )
 }
