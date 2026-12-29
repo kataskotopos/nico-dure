@@ -125,9 +125,10 @@ strong { font-weight: 650 }
 .total { text-align: center; padding: 16px 0 } .total strong { font-size: 40px; font-weight: 500 }
 .day-group { display: grid; gap: 6px; grid-template-columns: minmax(0, 1fr) } .day-group + .day-group { margin-top: 14px; border-top: 1px solid color-mix(in srgb, var(--stage-ink) 25%, transparent) }
 .timeline { list-style: none; margin: 0; padding: 0 }
-.timeline li { position: relative; display: grid; grid-template-columns: 46px minmax(0, 1fr); column-gap: 24px; align-items: center; padding: 4px 0 }
-.timeline time { font-size: 14px; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; color: var(--ink2) } .home .timeline time { color: var(--stage-ink) }
-.timeline li::before { content: ''; position: absolute; left: 57px; top: 0; bottom: 0; width: 2px; background: color-mix(in srgb, var(--ink) 24%, var(--bg)) } .home .timeline li::before { background: color-mix(in srgb, var(--stage-ink) 35%, var(--stage)) }
+.timeline li { --seg: var(--c); position: relative; display: grid; grid-template-columns: 40px minmax(0, 1fr); column-gap: 26px; align-items: center; padding: 4px 0 }
+.timeline time { font-size: 13.5px; font-weight: 500; text-align: right; font-variant-numeric: tabular-nums; color: var(--ink2) } .home .timeline time { color: var(--stage-ink) }
+.timeline li::before { content: ''; position: absolute; left: 51px; top: 7px; bottom: 7px; width: 4px; border-radius: 2px; background: var(--seg) }
+.home .timeline li { --seg: rgb(255 255 255 / .85) } @media (prefers-color-scheme: dark) { .home .timeline li { --seg: var(--c) } .home .timeline time { color: var(--ink2) } }
 .cards { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding: 16px; margin: 0 -16px; padding: 12px 16px 30px; scrollbar-width: none } .cards::-webkit-scrollbar { display: none }
 .card { position: relative; flex: 1 0 max(112px, calc((min(100vw, 640px) - 32px - 20px - 14px) / 3)); max-width: 200px; scroll-snap-align: start; border-radius: 28px; background: var(--card); box-shadow: var(--shadow) }
 .card-main { display: grid; justify-items: center; align-content: start; gap: 2px; width: 100%; height: 100%; min-height: 156px; padding: 18px 8px 32px; border-radius: inherit; text-align: center } .card-main > strong { font-size: 16px; margin-top: 6px } .card-main > span { color: var(--ink2); font-size: 14px } .card-main > .card-icon { color: var(--ct) } .card-icon svg { width: 44px; height: 44px; display: block }
@@ -137,6 +138,7 @@ strong { font-weight: 650 }
 .add-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px 4px }
 .fab { position: fixed; z-index: 3; right: max(20px, calc(50vw - 300px)); bottom: calc(20px + env(safe-area-inset-bottom)); width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: var(--ct, var(--accent)); color: var(--bg); box-shadow: 0 0 0 6px var(--card), 0 6px 22px rgb(20 40 70 / .35) } .fab svg { width: 30px; height: 30px }
 .home .stage, .page:has(.fab) .body { padding-bottom: calc(110px + env(safe-area-inset-bottom)) }
+.timeline .gap::before { left: 52px; top: 2px; bottom: 2px; width: 0; border-left: 2px dotted var(--ink2); border-radius: 0; background: none; opacity: .6 }
 .timeline .gap { min-height: 34px; font-size: 14px; font-weight: 600; color: var(--ink2) }
 .list-head > span { font-size: 14px; color: var(--ink2) } .page .list-head { color: var(--ink) } .page .day-group + .day-group { border-top-color: var(--line); padding-top: 8px }
 .line .band { fill: var(--c); opacity: .13 } .line .mid { opacity: .5; stroke-width: 1.5 } .source { color: var(--ink2) } .measures { display: grid; gap: 10px } .measures .row { padding-left: 20px } .delta { text-align: right; justify-items: end }

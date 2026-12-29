@@ -13,7 +13,7 @@ export function Timeline({ events, now, gaps }: { events: Ev[]; now: number; gap
     <ol className="timeline">
       {events.map((e) => (
         <Fragment key={e.id}>
-          <li><time>{hhmm(e.started_at)}</time><Row e={e} now={now} /></li>
+          <li className={'c-' + KINDS[e.type].color}><time>{hhmm(e.started_at)}</time><Row e={e} now={now} /></li>
           {gaps?.has(e.id) && <li className="gap"><span /><span>{dur(gaps.get(e.id)!)}</span></li>}
         </Fragment>
       ))}
