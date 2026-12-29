@@ -1,5 +1,5 @@
 import { createClient } from '@supabase/supabase-js'
-import type { Ev, Family, Invite, Profile } from './types'
+import type { AlertPrefs, Ev, Family, Invite, Profile } from './types'
 
 export interface Handlers { onEvent(e: Ev): void; onChange(): void }
 
@@ -15,6 +15,13 @@ export interface Backend {
   updateFamily(id: string, patch: Partial<Family>): Promise<void>
   invites(): Promise<Invite[]>
   removeMember(userId: string): Promise<void>
+  alertPrefs(): Promise<AlertPrefs | null>
+  saveAlertPrefs(p: AlertPrefs): Promise<void>
+  pushKey(): Promise<string>
+  savePush(s: PushSubscription): Promise<void>
+  dropPush(endpoint: string): Promise<void>
+  /** Manda una notificación de prueba; false si no salió */
+  testPush(): Promise<boolean>
   /** onChange: se (re)conectó o cambió el perfil, conviene volver a sincronizar */
   subscribe(familyId: string, h: Handlers): () => void
 }
@@ -78,6 +85,18 @@ function supabaseBackend(url: string, key: string): Backend {
     async updateFamily(id, patch) { ok(await sb.from('families').update(patch).eq('id', id)) },
     async invites() { return ok(await sb.rpc('my_invites')) as Invite[] },
     async removeMember(userId) { ok(await sb.rpc('remove_member', { p_user: userId })) },
+    async alertPrefs() { return ok(await sb.from('alert_prefs').select('feed,feed_hours,feed_from,agenda').maybeSingle()) as AlertPrefs | null },
+    async saveAlertPrefs({ feed, feed_hours, feed_from, agenda }) {
+      const { data } = await sb.auth.getSession()
+      ok(await sb.from('alert_prefs').upsert({ user_id: data.session?.user.id, feed, feed_hours, feed_from, agenda }))
+    },
+    async pushKey() { return ok(await sb.functions.invoke('avisos', { body: { accion: 'clave' } })).clave },
+    async savePush(s) {
+      const { keys } = s.toJSON()
+      ok(await sb.rpc('save_push', { p_endpoint: s.endpoint, p_p256dh: keys!.p256dh, p_auth: keys!.auth, p_tz: Intl.DateTimeFormat().resolvedOptions().timeZone }))
+    },
+    async dropPush(endpoint) { ok(await sb.from('push_subs').delete().eq('endpoint', endpoint)) },
+    async testPush() { return !!ok(await sb.functions.invoke('avisos', { body: { accion: 'prueba' } })).ok },
     subscribe(familyId, h) {
       const filter = `family_id=eq.${familyId}`
       const ch = sb.channel('familia-' + familyId)
@@ -133,6 +152,9 @@ function demoBackend(): Backend {
     },
     async invites() { return [{ role: 'admin', code: 'DEMO00000001' }, { role: 'carer', code: 'DEMO00000002' }] },
     async removeMember() {},
+    async alertPrefs() { return JSON.parse(localStorage.getItem('demo-avisos') ?? 'null') },
+    async saveAlertPrefs(p) { localStorage.setItem('demo-avisos', JSON.stringify(p)) },
+    async pushKey() { return '' }, async savePush() {}, async dropPush() {}, async testPush() { return false },
     subscribe(_f, h) {
       const fn = (e: StorageEvent) => { if (e.key === K) h.onChange() }
       window.addEventListener('storage', fn)

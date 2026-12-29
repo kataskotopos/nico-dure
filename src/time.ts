@@ -28,6 +28,7 @@ export const dayName = (d: Date, now = Date.now()) => {
   const diff = Math.round((dayStart(now).getTime() - dayStart(d).getTime()) / (24 * HOUR))
   if (diff === 0) return 'Hoy'
   if (diff === 1) return 'Ayer'
+  if (diff === -1) return 'Mañana'
   const s = d.toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' })
   return s[0].toUpperCase() + s.slice(1)
 }

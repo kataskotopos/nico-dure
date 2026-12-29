@@ -1,4 +1,4 @@
-import { Bath, CircleDashed, Moon, Pill, Ruler, Scale, Soup, StickyNote, Thermometer } from 'lucide-react'
+import { Bath, CircleDashed, Moon, Pill, Ruler, Scale, Soup, StickyNote, Stethoscope, Syringe, Thermometer } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { dur, hhmm, ms } from './time'
 import type { Ev, Kind, Side } from './types'
@@ -28,6 +28,8 @@ export const KINDS: Record<Kind, KindInfo> = {
   head: { label: 'Cabeza', icon: <CircleDashed {...lu} />, color: 'rose' },
   pump: { label: 'Bombeo', icon: Pump, color: 'green' },
   note: { label: 'Nota', icon: <StickyNote {...lu} />, color: 'gray' },
+  turno: { label: 'Turno', icon: <Stethoscope {...lu} />, color: 'blue' },
+  vacuna: { label: 'Vacuna', icon: <Syringe {...lu} />, color: 'teal' },
 }
 export const GROUPS: [string, Kind[]][] = [
   ['Alimento', ['feeding', 'bottle', 'solids', 'pump']],

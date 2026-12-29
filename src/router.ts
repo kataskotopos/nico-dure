@@ -12,3 +12,6 @@ export const useRoute = () =>
 export const go = (path: string) => { history.pushState({ i: index() + 1 }, '', '#/' + path); emit() }
 export const replace = (path: string) => { history.replaceState({ i: index() }, '', '#/' + path); emit() }
 export const back = () => (index() > 0 ? history.back() : replace(''))
+
+// Al tocar una notificación con la app ya abierta
+navigator.serviceWorker?.addEventListener('message', (e) => { if (typeof e.data?.path === 'string' && e.data.path) go(e.data.path) })

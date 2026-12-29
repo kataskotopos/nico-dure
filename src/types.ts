@@ -1,6 +1,7 @@
 export type Kind =
   | 'feeding' | 'bottle' | 'diaper' | 'med' | 'sleep' | 'solids'
   | 'temp' | 'bath' | 'weight' | 'height' | 'head' | 'pump' | 'note'
+  | 'turno' | 'vacuna' // agenda: van en la misma tabla pero no son registros del día
 
 export type Side = 'L' | 'R'
 export interface Segment { side: Side; start: number; end: number | null }
@@ -19,6 +20,9 @@ export interface EvData {
   dose?: string
   imported?: boolean // vino del historial de la otra app: no se sabe quién lo cargó
   value?: number // temperatura, peso, largo
+  place?: string
+  remind?: number[] // minutos antes
+  done?: boolean // vacuna aplicada
 }
 
 export interface Ev {
@@ -38,4 +42,5 @@ export interface Ev {
 export interface Family { id: string; baby_name: string; birth_date: string; sex: 'M' | 'F'; carer_name?: string | null; photo: string | null }
 export interface Member { user_id: string; name: string; role: 'admin' | 'carer' }
 export interface Profile { family: Family; members: Member[]; me: Member }
+export interface AlertPrefs { feed: boolean | null; feed_hours: number; feed_from: 'teta' | 'toma'; agenda: boolean | null }
 export interface Invite { role: 'admin' | 'carer'; code: string }

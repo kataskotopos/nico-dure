@@ -11,6 +11,7 @@ export interface State {
   ready: boolean
   profile: Profile | null
   events: Ev[] // vigentes, del más nuevo al más viejo
+  agenda: Ev[] // turnos y vacunas, mismo orden
   pending: number
   online: boolean
   problem: boolean // el servidor rechazó algo de la cola
@@ -23,7 +24,7 @@ let cursor: string | null = null
 let state: State = {
   ready: false,
   profile: JSON.parse(localStorage.getItem('profile') ?? 'null'),
-  events: [], pending: Object.keys(outbox).length, online: true, problem: false, toast: null,
+  events: [], agenda: [], pending: Object.keys(outbox).length, online: true, problem: false, toast: null,
 }
 const subs = new Set<() => void>()
 const set = (p: Partial<State>) => { state = { ...state, ...p }; subs.forEach((f) => f()) }
@@ -32,9 +33,10 @@ export const useStore = () => useSyncExternalStore((f) => { subs.add(f); return 
 function rebuild() {
   const merged = new Map(server)
   for (const e of Object.values(outbox)) merged.set(e.id, e)
-  const events = [...merged.values()].filter((e) => !e.deleted_at)
+  const all = [...merged.values()].filter((e) => !e.deleted_at)
     .sort((a, b) => Date.parse(b.started_at) - Date.parse(a.started_at))
-  set({ events, pending: Object.keys(outbox).length })
+  const planned = (e: Ev) => e.type === 'turno' || e.type === 'vacuna'
+  set({ events: all.filter((e) => !planned(e)), agenda: all.filter(planned), pending: Object.keys(outbox).length })
 }
 const saveOutbox = () => localStorage.setItem('outbox', JSON.stringify(outbox))
 
@@ -184,7 +186,7 @@ export interface Draft { id?: string; type: Kind; started_at: string; ended_at: 
 
 export function save(d: Draft): Ev {
   const p = state.profile!
-  const prev = state.events.find((e) => e.id === d.id)
+  const prev = [...state.events, ...state.agenda].find((e) => e.id === d.id)
   const e: Ev = {
     id: d.id ?? crypto.randomUUID(), family_id: p.family.id, type: d.type,
     started_at: d.started_at, ended_at: d.ended_at, data: d.data,

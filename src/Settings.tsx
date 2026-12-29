@@ -4,6 +4,7 @@ import { backend } from './backend'
 import { parseExport } from './importCsv'
 import { PhotoCrop } from './PhotoCrop'
 import { setTheme, useTheme } from './theme'
+import { forgetAlerts } from './alerts'
 import { useFavs } from './favs'
 import { setLullabies, useLullaby } from './Lullaby'
 import { ALL, KINDS } from './kinds'
@@ -80,6 +81,10 @@ export function SettingsPage() {
         <button className="input link" onClick={() => go('accesos')}>{favs.length ? ALL.filter((k) => favs.includes(k)).map((k) => KINDS[k].label).join(', ') : 'Elegir'}<ChevronRight /></button>
       </Field>
 
+      <Field label="Recordatorios">
+        <button className="input link" onClick={() => go('avisos')}>Avisos<ChevronRight /></button>
+      </Field>
+
       <Field label="Canciones de cuna en Lactancia">
         <Choice value={shown ? 'si' : 'no'} options={[['si', 'Mostrar'], ['no', 'Ocultar']]} onChange={(v) => setLullabies(v === 'si')} />
       </Field>
@@ -114,7 +119,7 @@ export function SettingsPage() {
 
       <button className="chip center" onClick={() => {
         if (confirm !== LEAVE) return setConfirm(LEAVE)
-        void leave().catch(() => toast('No se pudo. Revisá la conexión.'))
+        void leave().then(forgetAlerts).catch(() => toast('No se pudo. Revisá la conexión.'))
       }}>{confirm !== LEAVE ? 'Salir en este teléfono' : pending ? `Hay ${pending} sin enviar que se pierden. ¿Salir igual?` : '¿Seguro? Vas a necesitar el código para volver'}</button>
     </Page>
   )

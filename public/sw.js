@@ -33,3 +33,19 @@ async function song(e, key) {
   if (from > to) return new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${body.byteLength}` } })
   return new Response(body.slice(from, to + 1), { status: 206, headers: { 'Content-Type': 'audio/mpeg', 'Accept-Ranges': 'bytes', 'Content-Length': to - from + 1, 'Content-Range': `bytes ${from}-${to}/${body.byteLength}` } })
 }
+
+self.addEventListener('push', (e) => {
+  let m = {}
+  try { m = e.data.json() } catch { /* iOS exige mostrar algo igual */ }
+  e.waitUntil(self.registration.showNotification(m.title || 'Bebé al día', { body: m.body || '', tag: m.tag, renotify: !!m.tag, icon: '/icon-192.png', data: { path: m.path || '' } }))
+})
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close()
+  const { path } = e.notification.data
+  e.waitUntil(self.clients.matchAll({ type: 'window' }).then((all) => {
+    const open = all.find((c) => 'focus' in c)
+    if (!open) return self.clients.openWindow('/#/' + path)
+    open.postMessage({ path })
+    return open.focus()
+  }))
+})

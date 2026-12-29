@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import { backend } from './backend'
+import { AgendaForm, AgendaPage, AlertsPage } from './Agenda'
+import { loadAlerts } from './alerts'
 import { FeedingPage } from './Feeding'
 import { Form } from './Form'
 import { AddPage, ShortcutsPage, Home } from './Home'
@@ -38,8 +40,12 @@ function Join() {
 
 function Screen() {
   const [a, b, c] = useRoute()
-  const { events } = useStore()
+  const { events, agenda } = useStore()
   if (a === 'pecho') return <FeedingPage />
+  if (a === 'agenda') return <AgendaPage />
+  if (a === 'avisos') return <AlertsPage />
+  if (a === 'nuevo' && (b === 'turno' || b === 'vacuna')) return <AgendaForm key={'n' + b} kind={b} />
+  if (a === 'editar') { const ev = agenda.find((e) => e.id === b); if (ev) return <AgendaForm key={b} kind={ev.type as 'turno' | 'vacuna'} ev={ev} /> }
   if (a === 'nuevo' && b in KINDS) return <Form key={'n' + b} kind={b as Kind} />
   if (a === 'editar') { const ev = events.find((e) => e.id === b); if (ev) return <Form key={b} kind={ev.type} ev={ev} /> }
   if (a === 'diario') return <Diary filter={b} />
@@ -55,6 +61,8 @@ export function App() {
   const { ready, profile, toast } = useStore()
   const route = useRoute().join('/')
   useEffect(() => { void start() }, [])
+  const me = profile?.me.user_id
+  useEffect(() => { if (me) void loadAlerts() }, [me])
   const screen = route.split('/')[0]
   useEffect(() => { window.scrollTo(0, 0) }, [screen])
   return (

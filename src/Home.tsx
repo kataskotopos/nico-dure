@@ -2,6 +2,7 @@ import { ChartColumn, Check, ChevronRight, CloudOff, Moon, Plus, Settings, Trian
 import { finishFeeding, wakeUp } from './actions'
 import { backend } from './backend'
 import { SideTimers } from './Feeding'
+import { AgendaRow, Notices } from './Agenda'
 import { NowPlaying } from './Lullaby'
 import { GROUPS, KINDS, detail, isActive, lastSide, num, running, feedMs, title } from './kinds'
 import { go, replace } from './router'
@@ -110,6 +111,7 @@ export function Home() {
         {problem ? <p className="banner bad"><TriangleAlert />Hay {pending} registros que el servidor no aceptó.</p>
           : !online && <p className="banner"><CloudOff />Sin conexión.{pending ? ` ${pending} por enviar: se suben solos.` : ' Podés seguir cargando.'}</p>}
 
+        <Notices now={now} />
         {feeding && (
           <section className="active c-green">
             <div className="active-head"><strong>Lactancia</strong><NowPlaying /><span>{clock(feedMs(feeding, now))}</span></div>
@@ -143,6 +145,7 @@ export function Home() {
           <button className="card new" onClick={() => go('accesos')} aria-label="Agregar acceso directo"><Plus />Agregar</button>
         </div>
         {!feeding && <NowPlaying />}
+        <AgendaRow now={now} />
         {[0, 1, 2].map((n) => {
           const day = addDays(dayStart(now), -n), end = addDays(day, 1).getTime()
           const list = events.filter((e) => ms(e.started_at) >= day.getTime() && ms(e.started_at) < end && !isActive(e))

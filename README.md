@@ -19,7 +19,9 @@ una persona aparece en los teléfonos de las demás.
    select * from private.create_family('Nombre', '2026-01-31');
    ```
 
-4. En Vercel, definir `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY`, y volver a desplegar.
+4. Para las notificaciones, desplegar `supabase/functions/avisos` también con `--no-verify-jwt`, llamarla una vez con
+   `{"accion":"clave"}` (crea sus claves) y ejecutar `supabase/cron.sql` con la dirección del proyecto.
+5. En Vercel, definir `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY`, y volver a desplegar.
 
 Los códigos y los datos del bebé no van en este repositorio.
 
