@@ -8,6 +8,7 @@ export interface Segment { side: Side; start: number; end: number | null }
 /** Los campos que usa cada tipo. Todo opcional: vive en una columna jsonb. */
 export interface EvData {
   segments?: Segment[] // lactancia con el cronómetro en marcha
+  both?: number // segundos entre los dos pechos, cuando no se sabe cuánto fue de cada uno
   l?: number // segundos de pecho izquierdo
   r?: number
   last?: Side // con cuál terminó

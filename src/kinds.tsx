@@ -49,6 +49,8 @@ export function sideMs(e: Ev, side: Side, now: number) {
   if (!e.data.segments) return (side === 'L' ? e.data.l ?? 0 : e.data.r ?? 0) * 1000
   return e.data.segments.filter((s) => s.side === side).reduce((a, s) => a + Math.max(0, (s.end ?? now) - s.start), 0)
 }
+/** Duración total de la toma */
+export const feedMs = (e: Ev, now: number) => sideMs(e, 'L', now) + sideMs(e, 'R', now) + (e.data.both ?? 0) * 1000
 export const running = (e: Ev) => e.data.segments?.find((s) => s.end === null)?.side ?? null
 export const lastSide = (e: Ev): Side | undefined => e.data.last ?? e.data.segments?.at(-1)?.side
 
@@ -66,7 +68,7 @@ export function detail(e: Ev, now: number): string {
   switch (e.type) {
     case 'feeding': {
       const l = sideMs(e, 'L', now), r = sideMs(e, 'R', now)
-      return [l > 0 && `Izq ${short(l)}`, r > 0 && `Der ${short(r)}`].filter(Boolean).join(' + ')
+      return [l > 0 && `Izq ${short(l)}`, r > 0 && `Der ${short(r)}`, d.both && `Ambos ${short(d.both * 1000)}`].filter(Boolean).join(' + ')
     }
     case 'sleep': return e.ended_at ? `${dur(ms(e.ended_at) - ms(e.started_at))} · hasta ${hhmm(e.ended_at)}` : 'Durmiendo'
     case 'head': return `${num(d.value ?? 0, 1)} cm`

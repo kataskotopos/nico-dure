@@ -1,6 +1,6 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useState } from 'react'
-import { KINDS, isActive, num, sideMs } from './kinds'
+import { KINDS, isActive, feedMs, num } from './kinds'
 import { Timeline } from './Diary'
 import { Fab } from './Home'
 import { WHO, Z, lms } from './who'
@@ -19,7 +19,7 @@ function totals(events: Ev[], day: Date, now: number) {
   const of = (k: Kind) => own.filter((e) => e.type === k)
   return {
     feeds: of('feeding').length,
-    feedMs: of('feeding').reduce((s, e) => s + sideMs(e, 'L', now) + sideMs(e, 'R', now), 0),
+    feedMs: of('feeding').reduce((s, e) => s + feedMs(e, now), 0),
     bottles: of('bottle').length,
     ml: of('bottle').reduce((s, e) => s + (e.data.ml ?? 0), 0),
     diapers: of('diaper').length,

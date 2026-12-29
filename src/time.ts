@@ -11,7 +11,7 @@ const pad = (n: number) => String(n).padStart(2, '0')
 export const hhmm = (t: number | string) => { const d = new Date(t); return `${pad(d.getHours())}:${pad(d.getMinutes())}` }
 export const clock = (msec: number) => {
   const s = Math.max(0, Math.floor(msec / 1000)), h = Math.floor(s / 3600)
-  return (h ? h + ':' : '') + pad(Math.floor(s / 60) % 60) + ':' + pad(s % 60)
+  return pad(h) + ':' + pad(Math.floor(s / 60) % 60) + ':' + pad(s % 60)
 }
 export const dur = (msec: number) => {
   const m = Math.round(msec / MIN), h = Math.floor(m / 60)

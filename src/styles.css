@@ -1,5 +1,5 @@
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   --bg: #fff; --card: #fff; --soft: #f4f3f0; --line: #e7e6e2; --ink: #33363b; --ink2: #6b7078;
   --stage: #6eabf0; --stage-ink: #0e2a4a; --accent: #1f6fc7; --shadow: 0 4px 18px rgb(30 50 80 / .10);
   --green: #1faa59; --green-t: #0f7a3c; --blue: #2f7de1; --blue-t: #1f64bd; --amber: #d98a00; --amber-t: #8f5a00;
@@ -7,13 +7,12 @@
   --mix: 14%;
   font: 500 16px/1.35 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #1b2029; --card: #1b2029; --soft: #29303b; --line: #333b47; --ink: #eceef1; --ink2: #a9b0ba;
-    --stage: #11151b; --stage-ink: #dfe6ee; --accent: #7db4f5; --shadow: none;
-    --green-t: #5fd792; --blue-t: #86b8f7; --amber-t: #f2b84b; --violet-t: #b3a1ff; --teal-t: #56d3c5; --rose-t: #ff8f93; --gray-t: #b4bac3;
-    --mix: 24%;
-  }
+:root[data-theme=dark] {
+  color-scheme: dark;
+  --bg: #1b2029; --card: #1b2029; --soft: #29303b; --line: #333b47; --ink: #eceef1; --ink2: #a9b0ba;
+  --stage: #11151b; --stage-ink: #dfe6ee; --accent: #7db4f5; --shadow: none;
+  --green-t: #5fd792; --blue-t: #86b8f7; --amber-t: #f2b84b; --violet-t: #b3a1ff; --teal-t: #56d3c5; --rose-t: #ff8f93; --gray-t: #b4bac3;
+  --mix: 24%;
 }
 /* --c: color del ícono o la marca. --ct: variante legible para texto y botones */
 .c-green { --c: var(--green); --ct: var(--green-t) } .c-blue { --c: var(--blue); --ct: var(--blue-t) }
@@ -37,7 +36,7 @@ strong { font-weight: 650 }
 .icon { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; flex: none; color: var(--ct); background: color-mix(in srgb, var(--c) var(--mix), var(--card)) }
 .primary { flex: 1; min-height: 56px; border-radius: 28px; padding: 0 24px; background: var(--ct, var(--accent)); color: var(--bg); font-weight: 650; font-size: 17px; width: 100% }
 .primary:disabled { background: var(--soft); color: var(--ink2) }
-.primary:active, .card:active, .row:active, .side:active, .chip:active { transform: scale(.98) }
+.primary:active, .card:active, .row:active, .timer button:active, .chip:active { transform: scale(.98) }
 .ghost { flex: none; min-height: 56px; min-width: 56px; padding: 0 18px; border-radius: 28px; background: var(--soft); color: var(--ink2); display: grid; place-items: center }
 .chip { font-size: 15px; min-height: 44px; padding: 0 14px; border-radius: 22px; background: var(--soft); white-space: nowrap }
 .chip[aria-pressed=true] { background: color-mix(in srgb, var(--c, var(--accent)) var(--mix), var(--card)); color: var(--ct, var(--accent)); box-shadow: inset 0 0 0 2px currentColor }
@@ -70,12 +69,12 @@ strong { font-weight: 650 }
 .active.sleeping { display: flex; align-items: center } .active.sleeping .primary { flex: none; width: auto; min-height: 48px; font-size: 15px; padding: 0 18px }
 
 /* Lactancia */
-.sides { display: grid; grid-template-columns: 1fr 1fr; gap: 12px }
-.side { display: grid; justify-items: center; align-content: center; gap: 4px; min-height: 132px; border-radius: 28px; background: var(--soft); border: 2px solid transparent }
-.page .side { min-height: 200px }
-.side-name { font-weight: 650; font-size: 18px } .side-time { font-size: 34px; font-weight: 500; font-variant-numeric: tabular-nums; line-height: 1.15 }
-.side-hint { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--ink2) } .side-hint svg { width: 16px; height: 16px }
-.side.on { background: var(--ct); color: var(--bg) } .side.on .side-hint { color: inherit }
+.timers { display: grid; grid-template-columns: 1fr 1fr; gap: 14px }
+.timer { display: grid; gap: 12px; justify-items: center }
+.timer-time { font-size: clamp(27px, 8.4vw, 36px); font-weight: 300; line-height: 1.1; font-variant-numeric: tabular-nums; color: var(--ink2) } .timer.on .timer-time { color: var(--ct); font-weight: 400 }
+.timer button { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; max-width: 190px; min-height: 64px; padding: 0 10px; border-radius: 32px; border: 2px solid var(--ct); background: var(--card); color: var(--ct); font-weight: 650; font-size: 17px; box-shadow: var(--shadow) } .timer button svg { width: 22px; height: 22px }
+.timer.on button { background: var(--ct); color: var(--bg) } .timer.on button svg { width: 16px; height: 16px }
+.or { text-align: center; text-transform: uppercase; font-size: 13px; letter-spacing: .04em; color: var(--ink2); margin-top: 6px }
 
 /* Formularios */
 .page { min-height: 100dvh; display: flex; flex-direction: column }
@@ -128,7 +127,7 @@ strong { font-weight: 650 }
 .timeline li { --seg: var(--c); position: relative; display: grid; grid-template-columns: 40px minmax(0, 1fr); column-gap: 26px; align-items: center; padding: 4px 0 }
 .timeline time { font-size: 13.5px; font-weight: 500; text-align: right; font-variant-numeric: tabular-nums; color: var(--ink2) } .home .timeline time { color: var(--stage-ink) }
 .timeline li::before { content: ''; position: absolute; left: 51px; top: 7px; bottom: 7px; width: 4px; border-radius: 2px; background: var(--seg) }
-.home .timeline li { --seg: rgb(255 255 255 / .85) } @media (prefers-color-scheme: dark) { .home .timeline li { --seg: var(--c) } .home .timeline time { color: var(--ink2) } }
+.home .timeline li { --seg: rgb(255 255 255 / .85) } [data-theme=dark] .home .timeline li { --seg: var(--c) } [data-theme=dark] .home .timeline time { color: var(--ink2) }
 .cards { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding: 16px; margin: 0 -16px; padding: 12px 16px 30px; scrollbar-width: none } .cards::-webkit-scrollbar { display: none }
 .card { position: relative; flex: 1 0 max(112px, calc((min(100vw, 640px) - 32px - 20px - 14px) / 3)); max-width: 200px; scroll-snap-align: start; border-radius: 28px; background: var(--card); box-shadow: var(--shadow) }
 .card-main { display: grid; justify-items: center; align-content: start; gap: 2px; width: 100%; height: 100%; min-height: 156px; padding: 18px 8px 32px; border-radius: inherit; text-align: center } .card-main > strong { font-size: 16px; margin-top: 6px } .card-main > span { color: var(--ink2); font-size: 14px } .card-main > .card-icon { color: var(--ct) } .card-icon svg { width: 44px; height: 44px; display: block }
@@ -144,3 +143,6 @@ strong { font-weight: 650 }
 .line .band { fill: var(--c); opacity: .13 } .line .mid { opacity: .5; stroke-width: 1.5 } .source { color: var(--ink2) } .measures { display: grid; gap: 10px } .measures .row { padding-left: 20px } .delta { text-align: right; justify-items: end }
 .file { position: relative; text-align: center } .file input { position: absolute; inset: 0; opacity: 0; width: 100% }
 .cols span { white-space: nowrap; overflow: visible; min-height: 20px } .legend button { padding: 0 8px }
+.crop { position: fixed; inset: 0; z-index: 8; display: grid; place-content: center; justify-items: center; gap: 28px; padding: 24px; background: var(--bg) }
+.crop-view { position: relative; overflow: hidden; border-radius: 50%; background: #6eabf0; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none } .crop-view img { position: absolute; left: 0; top: 0; max-width: none; pointer-events: none; -webkit-touch-callout: none }
+.crop input { width: 280px; height: 44px; accent-color: var(--accent) } .crop-foot { display: flex; gap: 10px; width: 280px }

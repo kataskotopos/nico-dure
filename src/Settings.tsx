@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { backend } from './backend'
 import { parseExport } from './importCsv'
+import { PhotoCrop } from './PhotoCrop'
+import { setTheme, useTheme } from './theme'
 import { toggleFav, useFavs } from './favs'
 import { ALL, KINDS } from './kinds'
 import { importAll, leave, sync, toast, updateFamily, useStore } from './store'
@@ -11,18 +13,11 @@ import type { Invite } from './types'
 const pretty = (c: string) => c.replace(/(.{4})(?=.)/g, '$1-')
 const ROLE = { admin: 'Familia', carer: 'Niñera' } as const
 
-/** Recorta al centro y achica: queda de unos 20 KB */
-async function shrink(file: File): Promise<string> {
-  const img = await createImageBitmap(file)
-  const s = Math.min(img.width, img.height), c = document.createElement('canvas')
-  c.width = c.height = 320
-  c.getContext('2d')!.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 320, 320)
-  return c.toDataURL('image/jpeg', 0.8)
-}
-
 export function SettingsPage() {
   const { profile, pending, events } = useStore()
   const favs = useFavs()
+  const theme = useTheme()
+  const [photo, setPhoto] = useState<File>()
   const [file, setFile] = useState<Awaited<ReturnType<typeof parseExport>> | null>(null)
   const [busy, setBusy] = useState(false)
   const { family, me, members } = profile!
@@ -49,16 +44,21 @@ export function SettingsPage() {
 
   return (
     <Page title="Ajustes">
+      {photo && <PhotoCrop file={photo} onCancel={() => setPhoto(undefined)} onDone={(jpeg) => { setPhoto(undefined); void attempt(() => updateFamily({ photo: jpeg }), 'Foto guardada') }} />}
       {admin && <Field label="Bebé">
         <label className="photo">
           <img src={family.photo ?? '/icon.svg'} alt="" /><span>Cambiar foto</span>
-          <input type="file" accept="image/*" onChange={(e) => { const f = e.target.files?.[0]; if (f) void attempt(async () => updateFamily({ photo: await shrink(f) }), 'Foto guardada') }} />
+          <input type="file" accept="image/*" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) setPhoto(f) }} />
         </label>
         <input className="input" aria-label="Nombre" maxLength={60} value={name} onChange={(e) => setName(e.target.value)} />
         <input className="input" aria-label="Fecha de nacimiento" type="date" max={dayKey(Date.now())} value={birth} onChange={(e) => setBirth(e.target.value)} />
         {(name !== family.baby_name || birth !== family.birth_date) && <button className="primary" disabled={!name.trim() || !birth} onClick={() => attempt(() => updateFamily({ baby_name: name.trim(), birth_date: birth }), 'Guardado')}>Guardar</button>}
         <Choice value={family.sex ?? 'M'} options={[['M', 'Nene'], ['F', 'Nena']]} onChange={(sex) => void attempt(() => updateFamily({ sex }), 'Guardado')} />
       </Field>}
+
+      <Field label="Apariencia">
+        <Choice value={theme} options={[['auto', 'Automática'], ['light', 'Clara'], ['dark', 'Oscura']]} onChange={setTheme} />
+      </Field>
 
       <Field label="Favoritos">
         <div className="chips">{ALL.map((k) => <button key={k} className={'chip c-' + KINDS[k].color} aria-pressed={favs.includes(k)} onClick={() => toggleFav(k)}>{KINDS[k].label}</button>)}</div>

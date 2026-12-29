@@ -1,8 +1,8 @@
 import { ChartColumn, ChevronRight, CloudOff, Moon, Plus, Settings, TriangleAlert } from 'lucide-react'
 import { finishFeeding, wakeUp } from './actions'
 import { backend } from './backend'
-import { SideButtons } from './Feeding'
-import { GROUPS, KINDS, detail, isActive, lastSide, num, running, sideMs, title } from './kinds'
+import { SideTimers } from './Feeding'
+import { GROUPS, KINDS, detail, isActive, lastSide, num, running, feedMs, title } from './kinds'
 import { go, replace } from './router'
 import { useStore } from './store'
 import { addDays, age, ago, clock, dayName, dayStart, dur, ms, useNow } from './time'
@@ -35,7 +35,7 @@ export const Fab = ({ kind }: { kind?: Kind }) => (
 /** Resumen de un día para un solo tipo de registro */
 export function dayTotal(k: Kind, list: Ev[], now: number) {
   const ml = list.reduce((a, e) => a + (e.data.ml ?? 0), 0)
-  const t = list.reduce((a, e) => a + (k === 'feeding' ? sideMs(e, 'L', now) + sideMs(e, 'R', now) : k === 'sleep' ? ms(e.ended_at ?? e.started_at) - ms(e.started_at) : 0), 0)
+  const t = list.reduce((a, e) => a + (k === 'feeding' ? feedMs(e, now) : k === 'sleep' ? ms(e.ended_at ?? e.started_at) - ms(e.started_at) : 0), 0)
   return [`${list.length} ${list.length === 1 ? 'vez' : 'veces'}`, ml > 0 && `${num(ml)} ml`, t > 0 && dur(t)].filter(Boolean).join(' · ')
 }
 
@@ -98,8 +98,8 @@ export function Home() {
 
         {feeding && (
           <section className="active c-green">
-            <div className="active-head"><strong>Lactancia</strong><span>{clock(sideMs(feeding, 'L', now) + sideMs(feeding, 'R', now))}</span></div>
-            <SideButtons ev={feeding} />
+            <div className="active-head"><strong>Lactancia</strong><span>{clock(feedMs(feeding, now))}</span></div>
+            <SideTimers ev={feeding} />
             {!running(feeding) && <button className="primary" onClick={() => finishFeeding(feeding, edit)}>Guardar</button>}
           </section>
         )}

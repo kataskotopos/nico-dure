@@ -34,7 +34,7 @@ export function Form({ kind, ev }: { kind: Kind; ev?: Ev }) {
 
   const lim = LIMITS[kind]
   const problem =
-    kind === 'feeding' && !(d.l || d.r) ? 'Poné los minutos de al menos un lado'
+    kind === 'feeding' && !(d.l || d.r || d.both) ? 'Poné los minutos de al menos un lado'
     : kind === 'bottle' && !d.ml ? 'Falta la cantidad'
     : kind === 'bottle' && d.ml! > 500 ? 'Revisá la cantidad'
     : kind === 'diaper' && !d.state ? 'Elegí cómo estaba'
@@ -51,11 +51,11 @@ export function Form({ kind, ev }: { kind: Kind; ev?: Ev }) {
     let s = start ?? Date.now()
     let e = s
     if (kind === 'feeding') {
-      const len = ((data.l ?? 0) + (data.r ?? 0)) * 1000
+      const len = ((data.l ?? 0) + (data.r ?? 0) + (data.both ?? 0)) * 1000
       if (start === null) s = Date.now() - len // "Ahora" = recién terminó
       e = s + len
       delete data.segments
-      if (!(data.l && data.r)) data.last = data.l ? 'L' : 'R'
+      if (!data.both && !(data.l && data.r)) data.last = data.l ? 'L' : 'R'
     }
     if (kind === 'sleep') e = end ?? Date.now()
     if (data.name) data.name = data.name.trim()
@@ -102,6 +102,7 @@ export function Form({ kind, ev }: { kind: Kind; ev?: Ev }) {
           const k = s === 'L' ? 'l' : 'r'
           return <Field key={s} label={sideName[s]}><Stepper label={'minutos ' + sideName[s]} step={1} unit="min" value={d[k] ? Math.max(1, Math.round(d[k]! / 60)) : 0} onChange={(m) => patch({ [k]: (m ?? 0) * 60 })} /></Field>
         })}
+        {ev?.data.both !== undefined && <Field label="Ambos"><Stepper label="minutos Ambos" step={1} unit="min" value={d.both ? Math.max(1, Math.round(d.both / 60)) : 0} onChange={(m) => patch({ both: (m ?? 0) * 60 })} /></Field>}
       </>}
 
       {kind === 'med' && <>
