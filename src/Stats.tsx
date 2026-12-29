@@ -7,7 +7,7 @@ import { WHO, Z, lms } from './who'
 import { go, replace } from './router'
 import { useStore } from './store'
 import { HOUR, addDays, dayKey, dayName, dayStart, dur, fromKey, ms, useNow } from './time'
-import { Choice, Page } from './ui'
+import { Choice, Page, SectionTabs } from './ui'
 import type { Ev, Kind } from './types'
 
 // Lactancia y biberón comparten el verde en la app; en los gráficos hay que distinguirlos.
@@ -166,7 +166,7 @@ export function Stats({ tab = 'patron', sub }: { tab?: string; sub?: string }) {
   const { events } = useStore()
   const now = useNow(60_000)
   const [only, setOnly] = useState<Kind | null>(null)
-  const [weekly, setWeekly] = useState(false)
+  const weekly = sub === 'meses'
   const days = Array.from({ length: tab === 'patron' ? 10 : weekly ? 91 : 14 }, (_, i) => addDays(dayStart(now), -i))
   const t = days.map((d) => totals(events, d, now))
   const date = (d: Date) => d.toLocaleDateString('es-AR', { day: 'numeric', month: 'numeric' })
@@ -183,8 +183,9 @@ export function Stats({ tab = 'patron', sub }: { tab?: string; sub?: string }) {
   const measure = (['weight', 'height', 'head'] as Measure[]).find((k) => k === sub) ?? 'weight'
 
   return (
-    <Page title="Estadísticas">
-      <Choice value={tab} options={[['patron', 'Patrón'], ['tendencias', 'Tendencias'], ['crecimiento', 'Crecimiento']]} onChange={(v) => replace('stats/' + v)} />
+    <Page title="Salud y estadísticas">
+      <SectionTabs at={tab === 'crecimiento' ? 'crecimiento' : 'rutina'} />
+      {tab !== 'crecimiento' && <Choice value={weekly ? 'tendencias/meses' : tab} options={[['patron', 'Día a día'], ['tendencias', '14 días'], ['tendencias/meses', '3 meses']]} onChange={(v) => replace('stats/' + v)} />}
 
       {tab === 'patron' && <>
         <div className="legend">{PATTERN.map((k) => (
@@ -199,7 +200,6 @@ export function Stats({ tab = 'patron', sub }: { tab?: string; sub?: string }) {
       </>}
 
       {tab === 'tendencias' && <>
-        <Choice value={weekly ? 'w' : 'd'} options={[['d', '14 días'], ['w', '3 meses']]} onChange={(v) => setWeekly(v === 'w')} />
         <Columns name="Biberón" color="blue" data={col((x) => x.ml)} fmt={(v) => `${num(v, 0)} ml`} />
         <Columns name="Tomas de pecho" color="green" data={col((x) => x.feeds)} fmt={(v) => `${num(v, 1)} tomas`} />
         <Columns name="Tiempo de pecho" color="green" data={col((x) => x.feedMs)} fmt={dur} />

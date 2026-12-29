@@ -1,7 +1,7 @@
 import { ChevronLeft, Minus, Plus } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { KINDS } from './kinds'
-import { back } from './router'
+import { back, replace } from './router'
 import { MIN, hhmm, toInput, dayName, useNow } from './time'
 import type { Kind } from './types'
 
@@ -42,6 +42,13 @@ export const Chips = ({ items, value, onPick }: { items: string[]; value?: strin
   items.length ? (
     <div className="chips">{items.map((i) => <button key={i} className="chip" aria-pressed={i === value} onClick={() => onPick(i)}>{i}</button>)}</div>
   ) : null
+
+const SECTION = { salud: 'ficha', crecimiento: 'stats/crecimiento', rutina: 'stats/patron' } as const
+
+/** Salud y estadísticas comparten sección: estas son sus solapas */
+export const SectionTabs = ({ at }: { at: keyof typeof SECTION }) => (
+  <div className="tabs"><Choice value={at} options={[['salud', 'Salud'], ['crecimiento', 'Crecimiento'], ['rutina', 'Rutina']]} onChange={(v) => replace(SECTION[v])} /></div>
+)
 
 /** null = "ahora" (se resuelve al guardar, no al abrir la pantalla) */
 export function When({ value, onChange }: { value: number | null; onChange(t: number | null): void }) {

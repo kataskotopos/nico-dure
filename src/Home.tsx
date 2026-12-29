@@ -1,4 +1,4 @@
-import { ChartColumn, Check, ChevronRight, CloudOff, Moon, Plus, Settings, Stethoscope, TriangleAlert } from 'lucide-react'
+import { Check, ChevronRight, CloudOff, Moon, Plus, Settings, Stethoscope, TriangleAlert } from 'lucide-react'
 import { finishFeeding, wakeUp } from './actions'
 import { backend } from './backend'
 import { SideTimers } from './Feeding'
@@ -102,10 +102,9 @@ export function Home() {
   return (
     <div className="home">
       <header className="top">
-        <button className="round" onClick={() => go('stats')} aria-label="Estadísticas"><ChartColumn /></button>
-        <button className="avatar" onClick={() => go('ficha')} aria-label="Ficha médica">
+        <button className="round" onClick={() => go('ficha')} aria-label="Salud y estadísticas"><Stethoscope /></button>
+        <button className="avatar" onClick={() => go('ajustes')} aria-label="Perfil">
           {fam.photo ? <img src={fam.photo} alt="" /> : <img src="/icon.svg" alt="" />}
-          <span className="badge"><Stethoscope /></span>
         </button>
         <button className="round" onClick={() => go('ajustes')} aria-label="Ajustes"><Settings /></button>
         {measure('height', 'cm', 1)}

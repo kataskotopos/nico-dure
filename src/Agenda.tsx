@@ -2,11 +2,11 @@ import { Bell, Check, ChevronLeft, ChevronRight, Trash2, X } from 'lucide-react'
 import { useState } from 'react'
 import { agendaOn, dismiss, feedOn, notices, pushOff, pushOn, setPrefs, useAlerts } from './alerts'
 import { backend } from './backend'
-import { KINDS, num } from './kinds'
+import { KINDS } from './kinds'
 import { back, go, replace } from './router'
 import { remove, save, toast, useStore } from './store'
-import { HOUR, addDays, age, dayKey, dayName, dayStart, dur, fromKey, hhmm, ms, toInput, useNow } from './time'
-import { Choice, Field, Icon, Note, Page, Stepper } from './ui'
+import { HOUR, addDays, dayKey, dayName, dayStart, dur, fromKey, hhmm, ms, toInput, useNow } from './time'
+import { Choice, Field, Icon, Note, Page, SectionTabs, Stepper } from './ui'
 import type { Ev } from './types'
 
 type Type = 'turno' | 'vacuna'
@@ -101,10 +101,9 @@ function Calendar({ list, now, month }: { list: Ev[]; now: number; month?: strin
 }
 
 export function HealthPage({ view, month }: { view?: string; month?: string }) {
-  const { agenda, events, profile } = useStore()
+  const { agenda } = useStore()
   const now = useNow(60_000)
   const [old, setOld] = useState(false)
-  const fam = profile!.family
   const asc = [...agenda].reverse(), vaccines = asc.filter((e) => e.type === 'vacuna')
   const turnos = asc.filter((e) => e.type === 'turno' && !past(e, now)), gone = agenda.filter((e) => e.type === 'turno' && past(e, now))
   const days = vaccines.filter((e) => !e.data.done).reduce<Ev[][]>((out, e) => {
@@ -114,16 +113,9 @@ export function HealthPage({ view, month }: { view?: string; month?: string }) {
   }, [])
   // Lo atrasado y la fecha que sigue; el resto está en el carnet
   const soon = days.filter((d) => late(d[0], now)).length + 1
-  const measure = (k: 'weight' | 'height' | 'head', unit: string, dec: number) => {
-    const e = events.find((x) => x.type === k)
-    return <button onClick={() => go('stats/crecimiento/' + k)}><strong>{e ? `${num(e.data.value ?? 0, dec)} ${unit}` : '—'}</strong><span>{KINDS[k].label}</span></button>
-  }
   return (
-    <Page title="Ficha médica" action={<button className="round" aria-label="Avisos" onClick={() => go('avisos')}><Bell /></button>}>
-      <section className="panel ficha">
-        <div><img src={fam.photo ?? '/icon.svg'} alt="" /><p><strong>{fam.baby_name}</strong><span>{age(fam.birth_date, now)}</span><span>Nació el {fromKey(fam.birth_date).toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' })}</span></p></div>
-        <div className="ficha-nums">{measure('weight', 'kg', 2)}{measure('height', 'cm', 1)}{measure('head', 'cm', 1)}</div>
-      </section>
+    <Page title="Salud y estadísticas" action={<button className="round" aria-label="Avisos" onClick={() => go('avisos')}><Bell /></button>}>
+      <SectionTabs at="salud" />
       <Choice value={view === 'calendario' ? 'calendario' : 'lista'} options={[['lista', 'Lista'], ['calendario', 'Calendario']]} onChange={(v) => replace(v === 'lista' ? 'ficha' : 'ficha/calendario')} />
       {view === 'calendario' ? <Calendar list={asc} now={now} month={month} /> : <>
       {days.length > 0 && <Field label="Próximas vacunas">
