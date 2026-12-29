@@ -11,10 +11,22 @@ import { importAll, leave, sync, toast, updateFamily, useStore } from './store'
 import { go } from './router'
 import { dayKey } from './time'
 import { Choice, Field, Page } from './ui'
-import type { Invite } from './types'
+import type { Invite, Member } from './types'
 
+const LEAVE = '#salir' // no choca con el nombre de una persona
 const pretty = (c: string) => c.replace(/(.{4})(?=.)/g, '$1-')
-const ROLE = { admin: 'Familia', carer: 'Niñera' } as const
+const ROLE = { admin: 'Familia', carer: 'Quien lo cuida' } as const
+
+/** Cada navegador donde se entra es un ingreso aparte: acá se juntan por nombre. */
+function people(members: Member[]) {
+  const by = new Map<string, { name: string; ids: string[]; role: Member['role'] }>()
+  for (const m of members) {
+    const k = m.name.trim().toLocaleLowerCase('es'), p = by.get(k)
+    if (!p) by.set(k, { name: m.name.trim(), ids: [m.user_id], role: m.role })
+    else { p.ids.push(m.user_id); if (m.role === 'admin') p.role = 'admin' }
+  }
+  return [...by.values()]
+}
 
 export function SettingsPage() {
   const { profile, pending, events } = useStore()
@@ -79,14 +91,15 @@ export function SettingsPage() {
       </Field>}
 
       <Field label="Personas">
-        {members.map((m) => (
-          <div key={m.user_id} className="plain"><span>{m.name}{m.user_id === me.user_id ? ' (vos)' : ''}<br /><small>{ROLE[m.role]}</small></span>
-            {admin && m.user_id !== me.user_id && <button className="chip" onClick={() => {
-              if (confirm !== m.user_id) return setConfirm(m.user_id)
-              void attempt(async () => { await backend.removeMember(m.user_id); await sync(); load() }, `${m.name} ya no tiene acceso`)
-            }}>{confirm === m.user_id ? '¿Seguro? Quitar' : 'Quitar'}</button>}
+        {people(members).map(({ name, ids, role }) => {
+          const mine = ids.includes(me.user_id)
+          return <div key={name} className="plain"><span>{name}{mine ? ' (vos)' : ''}<br /><small>{role === 'admin' ? 'Familia' : `Cuida a ${family.baby_name}`}{ids.length > 1 && ` · ${ids.length} dispositivos`}</small></span>
+            {admin && !mine && <button className="chip" onClick={() => {
+              if (confirm !== name) return setConfirm(name)
+              void attempt(async () => { for (const id of ids) await backend.removeMember(id); await sync(); load() }, `${name} ya no tiene acceso`)
+            }}>{confirm === name ? '¿Seguro? Quitar' : 'Quitar'}</button>}
           </div>
-        ))}
+        })}
       </Field>
 
       {admin && <Field label="Importar de Mi bebé">
@@ -100,9 +113,9 @@ export function SettingsPage() {
       </Field>}
 
       <button className="chip center" onClick={() => {
-        if (confirm !== 'leave') return setConfirm('leave')
+        if (confirm !== LEAVE) return setConfirm(LEAVE)
         void leave().catch(() => toast('No se pudo. Revisá la conexión.'))
-      }}>{confirm !== 'leave' ? 'Salir en este teléfono' : pending ? `Hay ${pending} sin enviar que se pierden. ¿Salir igual?` : '¿Seguro? Vas a necesitar el código para volver'}</button>
+      }}>{confirm !== LEAVE ? 'Salir en este teléfono' : pending ? `Hay ${pending} sin enviar que se pierden. ¿Salir igual?` : '¿Seguro? Vas a necesitar el código para volver'}</button>
     </Page>
   )
 }
