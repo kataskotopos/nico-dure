@@ -44,26 +44,27 @@ export const lastSide = (e: Ev): Side | undefined => e.data.last ?? e.data.segme
 
 export function title(e: Ev) {
   if (e.type === 'diaper' && e.data.state) return `Pañal ${e.data.state}`
-  if (e.type === 'bottle') return e.data.milk === 'materna' ? 'Biberón · leche materna' : 'Biberón · fórmula'
+  if (e.type === 'bottle') return e.data.milk === 'materna' ? 'Leche materna' : 'Fórmula'
   if (e.type === 'med' && e.data.name) return e.data.name
   return KINDS[e.type].label
 }
 
+const short = (t: number) => (t < 60_000 ? `${Math.round(t / 1000)} s` : dur(t))
+
 export function detail(e: Ev, now: number): string {
-  const d = e.data, at = hhmm(e.started_at)
+  const d = e.data
   switch (e.type) {
     case 'feeding': {
       const l = sideMs(e, 'L', now), r = sideMs(e, 'R', now)
-      const parts = [l > 0 && `Izq ${dur(l)}`, r > 0 && `Der ${dur(r)}`].filter(Boolean).join(' + ')
-      return `${at} · ${isActive(e) ? 'en curso · ' : ''}${parts || 'menos de 1 min'}`
+      return [l > 0 && `Izq ${short(l)}`, r > 0 && `Der ${short(r)}`].filter(Boolean).join(' + ')
     }
-    case 'sleep': return e.ended_at ? `${at} a ${hhmm(e.ended_at)} · ${dur(ms(e.ended_at) - ms(e.started_at))}` : `${at} · durmiendo`
-    case 'bottle': return `${at}${d.ml ? ` · ${num(d.ml)} ml` : ''}`
-    case 'med': return `${at}${d.dose ? ` · ${d.dose}` : ''}`
-    case 'solids': return `${at}${d.name ? ` · ${d.name}` : ''}`
-    case 'temp': return `${at} · ${num(d.value ?? 0, 1)} °C`
-    case 'weight': return `${at} · ${num(d.value ?? 0, 3)} kg`
-    case 'height': return `${at} · ${num(d.value ?? 0, 1)} cm`
-    default: return at
+    case 'sleep': return e.ended_at ? `${dur(ms(e.ended_at) - ms(e.started_at))} · hasta ${hhmm(e.ended_at)}` : 'Durmiendo'
+    case 'bottle': return d.ml ? `${num(d.ml)} ml` : ''
+    case 'med': return d.dose ?? ''
+    case 'solids': return d.name ?? ''
+    case 'temp': return `${num(d.value ?? 0, 1)} °C`
+    case 'weight': return `${num(d.value ?? 0, 3)} kg`
+    case 'height': return `${num(d.value ?? 0, 1)} cm`
+    default: return ''
   }
 }

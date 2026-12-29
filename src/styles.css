@@ -110,7 +110,6 @@ strong { font-weight: 650 }
 .panel { display: grid; gap: 10px; width: 100%; text-align: left; border: 1px solid var(--line); border-radius: 22px; padding: 14px 16px; grid-template-columns: minmax(0, 1fr) }
 .panel h2 { font-size: 16px; font-weight: 650; display: flex; align-items: center; gap: 2px } .panel h2 svg { width: 18px; height: 18px; color: var(--ink2) }
 .body .row { box-shadow: none; border: 1px solid var(--line) }
-.body:has(> .row) { gap: 10px }
 .daynav { display: flex; justify-content: space-between; align-items: center } .daynav label { position: relative; font-size: 18px; font-weight: 650; padding: 10px 14px }
 .strip { position: relative; height: 44px; background: var(--soft); border-radius: 6px; overflow: hidden }
 .strip i { position: absolute; top: 0; bottom: 0 } .tick { width: 1px; background: var(--line) } .future { right: 0; background: var(--bg); opacity: .65 }
@@ -132,3 +131,10 @@ strong { font-weight: 650 }
 @keyframes up { from { opacity: 0; translate: 0 12px } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important } }
 .total { text-align: center; padding: 16px 0 } .total strong { font-size: 40px; font-weight: 500 }
+.day-group { display: grid; gap: 6px; grid-template-columns: minmax(0, 1fr) } .day-group + .day-group { margin-top: 14px; border-top: 1px solid color-mix(in srgb, var(--stage-ink) 25%, transparent) }
+.timeline { list-style: none; margin: 0; padding: 0 }
+.timeline li { position: relative; display: grid; grid-template-columns: 46px minmax(0, 1fr); column-gap: 24px; align-items: center; padding: 4px 0 }
+.timeline time { font-size: 14px; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; color: var(--ink2) } .home .timeline time { color: var(--stage-ink) }
+.timeline li::before { content: ''; position: absolute; left: 57px; top: 0; bottom: 0; width: 2px; background: color-mix(in srgb, currentColor 28%, transparent) } .home .timeline li::before { color: var(--stage-ink) }
+.timeline li:first-child::before { top: 50% } .timeline li:last-child::before { bottom: 50% } .timeline li:only-child::before { display: none }
+.timeline li::after { content: ''; position: absolute; left: 52px; top: calc(50% - 6px); width: 12px; height: 12px; border-radius: 50%; background: var(--c); border: 2px solid var(--card) }

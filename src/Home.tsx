@@ -5,23 +5,33 @@ import { SideButtons } from './Feeding'
 import { KINDS, MAIN, MORE, detail, isActive, lastSide, num, running, sideMs, title } from './kinds'
 import { go } from './router'
 import { useStore } from './store'
-import { age, ago, clock, dayKey, dayStart, dur, ms, useNow } from './time'
+import { addDays, age, ago, clock, dayKey, dayName, dayStart, dur, hhmm, ms, useNow } from './time'
 import { Icon } from './ui'
 import type { Ev, Kind } from './types'
 
-export function Row({ e, now }: { e: Ev; now: number }) {
+function Row({ e, now }: { e: Ev; now: number }) {
+  const text = detail(e, now)
   return (
     <button className="row" onClick={() => go(e.type === 'feeding' && isActive(e) ? 'pecho' : 'editar/' + e.id)}>
       <Icon kind={e.type} />
       <span className="row-text">
         <strong>{title(e)}</strong>
-        <span>{detail(e, now)}</span>
+        {text && <span>{text}</span>}
         {e.note && <span className="row-note">{e.note}</span>}
       </span>
       {e.created_by_name && <span className="who">{e.created_by_name}</span>}
     </button>
   )
 }
+
+/** Registros enganchados a una línea vertical, con la hora a la izquierda */
+export const Timeline = ({ events, now }: { events: Ev[]; now: number }) => (
+  <ol className="timeline">
+    {events.map((e) => (
+      <li key={e.id} className={'c-' + KINDS[e.type].color}><time>{hhmm(e.started_at)}</time><Row e={e} now={now} /></li>
+    ))}
+  </ol>
+)
 
 export const open = (k: Kind) => go(k === 'feeding' ? 'pecho' : 'nuevo/' + k)
 
@@ -100,9 +110,17 @@ export function Home() {
           {MORE.map((k) => <button key={k} className={'mini c-' + KINDS[k].color} onClick={() => open(k)}><span className="icon">{KINDS[k].icon}</span>{KINDS[k].label}</button>)}
         </div>
 
-        <div className="list-head"><h2>Hoy</h2><button onClick={() => go('diario/' + dayKey(now))}>Diario <ChevronRight /></button></div>
-        {todays.filter((e) => !isActive(e)).map((e) => <Row key={e.id} e={e} now={now} />)}
-        {!todays.length && <p className="empty">Sin registros</p>}
+        {[0, 1, 2].map((n) => {
+          const day = addDays(dayStart(now), -n), end = addDays(day, 1).getTime()
+          const list = events.filter((e) => ms(e.started_at) >= day.getTime() && ms(e.started_at) < end && !isActive(e))
+          if (n && !list.length) return null
+          return (
+            <section key={n} className="day-group">
+              <div className="list-head"><h2>{dayName(day, now)}</h2>{n === 0 && <button onClick={() => go('diario/' + dayKey(now))}>Diario <ChevronRight /></button>}</div>
+              {list.length ? <Timeline events={list} now={now} /> : <p className="empty">Sin registros</p>}
+            </section>
+          )
+        })}
       </div>
     </div>
   )

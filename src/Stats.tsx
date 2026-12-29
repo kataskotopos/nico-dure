@@ -1,7 +1,7 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useState } from 'react'
 import { KINDS, isActive, num, sideMs } from './kinds'
-import { Row } from './Home'
+import { Timeline } from './Home'
 import { go, replace } from './router'
 import { useStore } from './store'
 import { HOUR, addDays, dayKey, dayName, dayStart, dur, fromKey, ms, useNow } from './time'
@@ -69,7 +69,7 @@ export function Diary({ day: key }: { day?: string }) {
         <button className="round" disabled={next > now} onClick={() => move(1)} aria-label="Día siguiente"><ChevronRight /></button>
       </div>
       <div className="panel"><Strip events={events} day={day} now={now} show={PATTERN} /><Summary t={totals(events, day, now)} /></div>
-      {list.map((e) => <Row key={e.id} e={e} now={now} />)}
+      {list.length > 0 && <Timeline events={list} now={now} />}
       {!list.length && <p className="empty">No hay registros este día.</p>}
     </Page>
   )
