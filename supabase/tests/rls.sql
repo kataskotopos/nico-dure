@@ -49,6 +49,7 @@ select t.ok((select code from my_invites() where role = 'carer') <> (select codi
 select t.be('00000000-0000-0000-0000-00000000000b');
 select t.ok((select count(*) from events) = 0, 'quien fue quitado ya no ve nada');
 select t.ok(t.fails($$select join_family((select codigo from f1 where rol = 'carer'), 'Bea')$$), 'ni puede volver con el código viejo');
+select t.ok(t.fails($$select check_code('x')$$), 'un teléfono no puede probar códigos');
 reset role;
 set role anon;
 select t.ok(t.fails($$select * from events$$) and t.fails($$select join_family('a', 'b')$$), 'anon no accede a nada');

@@ -1,6 +1,6 @@
 -- Lo mínimo de Supabase para probar la migración en un Postgres común.
 do $$ begin
-  create role anon nologin; create role authenticated nologin;
+  create role anon nologin; create role authenticated nologin; create role service_role nologin;
   create role authenticator login noinherit; grant anon, authenticated to authenticator;
 exception when duplicate_object then null; end $$;
 create schema auth;

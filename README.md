@@ -6,13 +6,13 @@ Es una web instalable, así que funciona igual en iPhone y en Android. Lo que ca
 una persona aparece en los teléfonos de las demás.
 
 - **Frontend:** React + Vite. Sin variables de entorno arranca en modo de prueba, con los datos solo en ese navegador.
-- **Datos:** Supabase (Postgres con permisos por fila, sesiones anónimas y tiempo real).
+- **Datos:** Supabase (Postgres con permisos por fila, tiempo real y una función que valida el código de entrada).
 - **Sin conexión:** cada carga queda en una cola en el teléfono y se sube sola al volver la conexión.
 
 ## Puesta en marcha
 
-1. En un proyecto de Supabase dedicado, ejecutar `supabase/migrations/20261229000000_init.sql` en el SQL Editor.
-2. En **Authentication → Sign In / Providers**, activar **Allow anonymous sign-ins**.
+1. En un proyecto de Supabase dedicado, ejecutar en orden los archivos de `supabase/migrations` en el SQL Editor.
+2. Desplegar la función `supabase/functions/entrar` sin verificación de JWT: `supabase functions deploy entrar --no-verify-jwt`.
 3. En el SQL Editor, crear la familia. Devuelve dos códigos de invitación, `admin` y `carer`:
 
    ```sql

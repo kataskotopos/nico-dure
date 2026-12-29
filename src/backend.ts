@@ -42,7 +42,11 @@ function supabaseBackend(url: string, key: string): Backend {
     },
     async join(code, name) {
       const { data: { session } } = await sb.auth.getSession()
-      if (!session) ok(await sb.auth.signInAnonymously())
+      if (!session) {
+        const r = ok(await sb.functions.invoke('entrar', { body: { code } }))
+        if (r.error) throw new Error(r.error)
+        ok(await sb.auth.setSession({ access_token: r.access_token, refresh_token: r.refresh_token }))
+      }
       ok(await sb.rpc('join_family', { p_code: code, p_name: name }))
     },
     async leave() {
