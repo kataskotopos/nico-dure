@@ -154,12 +154,8 @@ export function SummaryPage({ tab }: { tab?: string }) {
   const next = agenda.findLast((e) => isPed(e) && ms(e.started_at) + HOUR >= now)
   const last = agenda.find((e) => isPed(e) && ms(e.started_at) + HOUR < now)
   const from = last ? ms(last.started_at) : addDays(dayStart(now), -30).getTime()
-  const week = addDays(dayStart(now), -7).getTime(), after = addDays(dayStart(from), 1).getTime()
-  const [all, setAll] = useState(false)
-  // Recién salidos de un turno no hay días suficientes: vale la última semana
-  const start = after < week ? (all ? after : week) : after <= today - 3 * DAY ? after : week
-  const days = daily(events, start, today)
-  const label = last ? `Desde el ${date(from)}` : 'Últimos 30 días'
+  // El día del control no cuenta: ya se habló y está a medias
+  const days = daily(events, addDays(dayStart(from), 1).getTime(), today)
   const open = questions.filter((e) => !e.data.done).length
   return (
     <Page title="Salud y estadísticas">
@@ -167,12 +163,12 @@ export function SummaryPage({ tab }: { tab?: string }) {
       {next && <Item e={next} now={now} dated />}
       <Choice value={tab === 'resumen' ? 'resumen' : 'notas'} options={[['notas', open ? `Notas (${open})` : 'Notas'], ['resumen', 'Resumen']]} onChange={(v) => replace(v === 'notas' ? 'pediatra' : 'pediatra/resumen')} />
       {tab !== 'resumen' ? <><Bullets key="p" now={now} /><Bullets key="c" tell now={now} /></> : <>
-        {after < week && <div className="chips"><button className="chip" aria-pressed={!all} onClick={() => setAll(false)}>Última semana</button><button className="chip" aria-pressed={all} onClick={() => setAll(true)}>{label}</button></div>}
+        <h2 className="since">{last ? `Desde el último control, ${date(from)}` : 'Últimos 30 días'}</h2>
         <div className="panel sums">
           {days.length ? <Averages days={days} now={now} /> : <p className="empty">Todavía no hay días completos</p>}
           <Since from={dayStart(from).getTime()} now={now} />
         </div>
-        <p className="hint">{days.length > 0 && `Los promedios salen de ${plural(days.length, 'día completo', 'días completos')}, sin contar hoy. `}Vacunas, fiebre y remedios: {last ? `desde el turno del ${date(from)}` : 'últimos 30 días'}.</p>
+        {days.length > 0 && <p className="hint">Promedios de {plural(days.length, 'día completo', 'días completos')}, sin contar hoy.</p>}
       </>}
     </Page>
   )
