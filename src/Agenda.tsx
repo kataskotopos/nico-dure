@@ -25,7 +25,7 @@ function toggleDone(e: Ev) {
   toast('Aplicada hoy', { label: 'Cambiar fecha', run: () => go('editar/' + e.id) })
 }
 
-function Item({ e, now, dated }: { e: Ev; now: number; dated?: boolean }) {
+export function Item({ e, now, dated }: { e: Ev; now: number; dated?: boolean }) {
   const text = [dated && when(e, now), e.data.place, e.note].filter(Boolean).join(' · ')
   return (
     <div className="agenda-item">
@@ -117,7 +117,6 @@ export function HealthPage({ view, month }: { view?: string; month?: string }) {
   return (
     <Page title="Salud y estadísticas" action={<button className="round" aria-label="Avisos" onClick={() => go('avisos')}><Bell /></button>}>
       <SectionTabs at="salud" />
-      <button className="input link" onClick={() => go('pediatra')}>Resumen para la pediatra<ChevronRight /></button>
       <Choice value={view === 'calendario' ? 'calendario' : 'lista'} options={[['lista', 'Lista'], ['calendario', 'Calendario']]} onChange={(v) => replace(v === 'lista' ? 'ficha' : 'ficha/calendario')} />
       {view === 'calendario' ? <Calendar list={asc} now={now} month={month} /> : <>
       {days.length > 0 && <Field label="Próximas vacunas">

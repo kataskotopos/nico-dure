@@ -54,7 +54,7 @@ export function AddPage() {
         <div className="add-grid">
           <button className="mini c-blue" onClick={() => replace('nuevo/turno')}><span className="icon">{KINDS.turno.icon}</span>Turno</button>
           <button className="mini c-teal" onClick={() => replace('nuevo/vacuna')}><span className="icon">{KINDS.vacuna.icon}</span>Vacuna</button>
-          <button className="mini c-blue" onClick={() => replace('pediatra/preguntas')}><span className="icon"><CircleHelp strokeWidth={1.8} /></span>Pregunta</button>
+          <button className="mini c-blue" onClick={() => replace('pediatra')}><span className="icon"><CircleHelp strokeWidth={1.8} /></span>Nota pediatra</button>
         </div>
       </Field>
     </Page>
@@ -104,7 +104,7 @@ export function Home() {
   return (
     <div className="home">
       <header className="top">
-        <button className="round" onClick={() => go('ficha')} aria-label="Salud y estadísticas"><Stethoscope /></button>
+        <button className="round" onClick={() => go('pediatra')} aria-label="Salud y estadísticas"><Stethoscope /></button>
         <button className="avatar" onClick={() => go('ajustes')} aria-label="Perfil">
           {fam.photo ? <img src={fam.photo} alt="" /> : <img src="/icon.svg" alt="" />}
         </button>

@@ -43,11 +43,11 @@ export const Chips = ({ items, value, onPick }: { items: string[]; value?: strin
     <div className="chips">{items.map((i) => <button key={i} className="chip" aria-pressed={i === value} onClick={() => onPick(i)}>{i}</button>)}</div>
   ) : null
 
-const SECTION = { salud: 'ficha', crecimiento: 'stats/crecimiento', rutina: 'stats/patron' } as const
+const SECTION = { pediatra: 'pediatra', salud: 'ficha', crecimiento: 'stats/crecimiento', rutina: 'stats/patron' } as const
 
 /** Salud y estadísticas comparten sección: estas son sus solapas */
 export const SectionTabs = ({ at }: { at: keyof typeof SECTION }) => (
-  <div className="tabs"><Choice value={at} options={[['salud', 'Salud'], ['crecimiento', 'Crecimiento'], ['rutina', 'Rutina']]} onChange={(v) => replace(SECTION[v])} /></div>
+  <div className="tabs"><Choice value={at} options={[['pediatra', 'Pediatra'], ['salud', 'Salud'], ['crecimiento', 'Crecimiento'], ['rutina', 'Rutina']]} onChange={(v) => replace(SECTION[v])} /></div>
 )
 
 /** null = "ahora" (se resuelve al guardar, no al abrir la pantalla) */

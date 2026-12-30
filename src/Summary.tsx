@@ -4,7 +4,8 @@ import { KINDS, feedMs, num } from './kinds'
 import { replace } from './router'
 import { remove, save, useStore } from './store'
 import { HOUR, addDays, dayKey, dayStart, dur, ms, useNow } from './time'
-import { Choice, Page } from './ui'
+import { Item } from './Agenda'
+import { Choice, Page, SectionTabs } from './ui'
 import type { Ev, Kind } from './types'
 
 const DAY = 24 * HOUR
@@ -124,22 +125,22 @@ function Bullets({ now, tell }: { now: number; tell?: boolean }) {
   const add = () => {
     const at = Date.now()
     text.split('\n').map((l) => l.replace(/^\s*(?:[-•*◦‣–]|\[[ x]?\]|\d+[.)])\s*/i, '').trim()).filter(Boolean)
-      .forEach((note, i) => save({ type: 'note', started_at: new Date(at + i - LONG_AGO).toISOString(), ended_at: null, data: { ask }, note: note.slice(0, 500) }))
+      .forEach((note, i, all) => save({ type: 'note', started_at: new Date(at + all.length - i - LONG_AGO).toISOString(), ended_at: null, data: { ask }, note: note.slice(0, 500) }))
     setText('')
   }
-  const asc = questions.filter((e) => e.data.ask === ask).reverse(), open = asc.filter((e) => !e.data.done)
+  const mine = questions.filter((e) => e.data.ask === ask), open = mine.filter((e) => !e.data.done)
   // Las tachadas quedan a la vista medio día, por si fue sin querer; después se guardan aparte
-  const done = asc.filter((e) => e.data.done), fresh = done.filter((e) => now - (e.data.doneAt ?? 0) < DAY / 2)
+  const done = mine.filter((e) => e.data.done), fresh = done.filter((e) => now - (e.data.doneAt ?? 0) < DAY / 2)
   const list = [...open, ...(old ? done : fresh)]
   return (
     <section className="field">
       <h2>{tell ? 'Para contarle' : 'Para preguntarle'}</h2>
       <div className="panel asks">
-        {list.length > 0 && <ul className="questions">{list.map((e) => <Question key={e.id + e.note} e={e} />)}</ul>}
         <form className="ask" onSubmit={(e) => { e.preventDefault(); add() }}>
           <button aria-label={tell ? 'Agregar' : 'Agregar pregunta'} disabled={!text.trim()}><Plus /></button>
-          <textarea rows={1} aria-label={tell ? 'Algo para contar' : 'Nueva pregunta'} placeholder="Agregar" enterKeyHint="done" value={text} onChange={(e) => setText(e.target.value)} onBlur={add} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); add() } }} />
+          <textarea rows={1} aria-label={tell ? 'Algo para contar' : 'Nueva pregunta'} placeholder={tell ? 'Anotar algo para contarle' : 'Anotar una pregunta'} enterKeyHint="done" value={text} onChange={(e) => setText(e.target.value)} onBlur={add} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); add() } }} />
         </form>
+        {list.length > 0 && <ul className="questions">{list.map((e) => <Question key={e.id + e.note} e={e} />)}</ul>}
       </div>
       {!old && done.length > fresh.length && <button className="chip center" onClick={() => setOld(true)}>Ver anteriores ({done.length - fresh.length})</button>}
     </section>
@@ -150,6 +151,7 @@ export function SummaryPage({ tab }: { tab?: string }) {
   const { events, agenda, questions } = useStore()
   const now = useNow(60_000)
   const today = dayStart(now).getTime()
+  const next = agenda.findLast((e) => isPed(e) && ms(e.started_at) + HOUR >= now)
   const last = agenda.find((e) => isPed(e) && ms(e.started_at) + HOUR < now)
   const from = last ? ms(last.started_at) : addDays(dayStart(now), -30).getTime()
   const week = addDays(dayStart(now), -7).getTime(), after = addDays(dayStart(from), 1).getTime()
@@ -160,9 +162,11 @@ export function SummaryPage({ tab }: { tab?: string }) {
   const label = last ? `Desde el ${date(from)}` : 'Últimos 30 días'
   const open = questions.filter((e) => !e.data.done).length
   return (
-    <Page title="Para la pediatra">
-      <Choice value={tab === 'preguntas' ? 'preguntas' : 'resumen'} options={[['resumen', 'Resumen'], ['preguntas', open ? `Para hablar (${open})` : 'Para hablar']]} onChange={(v) => replace(v === 'resumen' ? 'pediatra' : 'pediatra/preguntas')} />
-      {tab === 'preguntas' ? <><Bullets key="c" tell now={now} /><Bullets key="p" now={now} /></> : <>
+    <Page title="Salud y estadísticas">
+      <SectionTabs at="pediatra" />
+      {next && <Item e={next} now={now} dated />}
+      <Choice value={tab === 'resumen' ? 'resumen' : 'notas'} options={[['notas', open ? `Notas (${open})` : 'Notas'], ['resumen', 'Resumen']]} onChange={(v) => replace(v === 'notas' ? 'pediatra' : 'pediatra/resumen')} />
+      {tab !== 'resumen' ? <><Bullets key="p" now={now} /><Bullets key="c" tell now={now} /></> : <>
         {after < week && <div className="chips"><button className="chip" aria-pressed={!all} onClick={() => setAll(false)}>Última semana</button><button className="chip" aria-pressed={all} onClick={() => setAll(true)}>{label}</button></div>}
         <div className="panel sums">
           {days.length ? <Averages days={days} now={now} /> : <p className="empty">Todavía no hay días completos</p>}
