@@ -52,11 +52,11 @@ export const SectionTabs = ({ at }: { at: keyof typeof SECTION }) => (
 )
 
 /** null = "ahora" (se resuelve al guardar, no al abrir la pantalla) */
-export function When({ value, onChange }: { value: number | null; onChange(t: number | null): void }) {
+export function When({ value, onChange, text }: { value: number | null; text?: string; onChange(t: number | null): void }) {
   const now = useNow(10_000)
   const t = value ?? now
   return (
-    <PickTime label="Fecha y hora" value={t} max={now + 10 * MIN} onPick={onChange}><span>{dayName(new Date(t), now)}, {hhmm(t)}</span></PickTime>
+    <PickTime label="Fecha y hora" value={t} max={now + 10 * MIN} onPick={onChange}><span>{text ?? `${dayName(new Date(t), now)}, ${hhmm(t)}`}</span></PickTime>
   )
 }
 

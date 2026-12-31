@@ -1,12 +1,12 @@
 import { Trash2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { wakeUp } from './actions'
-import { DIAPER, DIAPER_ICON, KINDS, isActive, num, sideMs, sideName } from './kinds'
+import { DIAPER, DIAPER_ICON, KINDS, isActive, num } from './kinds'
 import { back, go } from './router'
 import { remove, save, toast, useStore } from './store'
 import { HOUR, MIN, ago, dayName, dur, hhmm, ms, useNow } from './time'
 import { Chips, Choice, Field, Note, Page, Stepper, When } from './ui'
-import type { Ev, EvData, Kind, Side } from './types'
+import type { Ev, EvData, Kind } from './types'
 
 const LIMITS: Partial<Record<Kind, [number, number]>> = { temp: [30, 45], weight: [0.5, 60], height: [30, 150], head: [25, 65] }
 
@@ -23,7 +23,6 @@ export function Form({ kind, ev }: { kind: Kind; ev?: Ev }) {
   const [note, setNote] = useState(ev?.note ?? '')
   const [asleep, setAsleep] = useState(kind === 'sleep' && (!ev || !ev.ended_at))
   const [d, setD] = useState<EvData>(() => {
-    if (ev?.type === 'feeding') return { ...ev.data, l: Math.round(sideMs(ev, 'L', Date.now()) / 1000), r: Math.round(sideMs(ev, 'R', Date.now()) / 1000) }
     if (ev) return ev.data
     if (kind === 'bottle') return { milk: prev?.data.milk ?? 'formula', ml: prev?.data.ml }
     if (kind === 'diaper') return {}
@@ -36,8 +35,7 @@ export function Form({ kind, ev }: { kind: Kind; ev?: Ev }) {
 
   const lim = LIMITS[kind]
   const problem =
-    kind === 'feeding' && !(d.l || d.r || d.both) ? 'Poné los minutos de al menos un lado'
-    : kind === 'bottle' && !d.ml ? 'Falta la cantidad'
+    kind === 'bottle' && !d.ml ? 'Falta la cantidad'
     : kind === 'bottle' && d.ml! > 500 ? 'Revisá la cantidad'
     : kind === 'diaper' && !d.state ? 'Elegí cómo estaba'
     : kind === 'med' && !d.name?.trim() ? 'Falta el nombre'
@@ -50,15 +48,8 @@ export function Form({ kind, ev }: { kind: Kind; ev?: Ev }) {
 
   function submit(over: EvData = {}) {
     const data: EvData = { ...d, ...over }
-    let s = start ?? Date.now()
+    const s = start ?? Date.now()
     let e = s
-    if (kind === 'feeding') {
-      const len = ((data.l ?? 0) + (data.r ?? 0) + (data.both ?? 0)) * 1000
-      if (start === null) s = Date.now() - len // "Ahora" = recién terminó
-      e = s + len
-      delete data.segments
-      if (!data.both && !(data.l && data.r)) data.last = data.l ? 'L' : 'R'
-    }
     if (kind === 'sleep') e = end ?? Date.now()
     if (data.name) data.name = data.name.trim()
     if (data.dose !== undefined) data.dose = data.dose.trim() || undefined
@@ -99,14 +90,6 @@ export function Form({ kind, ev }: { kind: Kind; ev?: Ev }) {
         <Choice grid value={d.state} options={(['mojado', 'sucio', 'mixto'] as const).map((k) => [k, DIAPER[k], DIAPER_ICON[k]])} onChange={(state) => patch({ state })} />
       </Field>}
 
-      {kind === 'feeding' && <>
-        {(['L', 'R'] as Side[]).map((s) => {
-          const k = s === 'L' ? 'l' : 'r'
-          return <Field key={s} label={sideName[s]}><Stepper label={'minutos ' + sideName[s]} step={1} unit="min" value={d[k] ? Math.max(1, Math.round(d[k]! / 60)) : 0} onChange={(m) => patch({ [k]: (m ?? 0) * 60 })} /></Field>
-        })}
-        {ev?.data.both !== undefined && <Field label="Ambos"><Stepper label="minutos Ambos" step={1} unit="min" value={d.both ? Math.max(1, Math.round(d.both / 60)) : 0} onChange={(m) => patch({ both: (m ?? 0) * 60 })} /></Field>}
-      </>}
-
       {kind === 'med' && <>
         <Field label="¿Qué se le dio?">
           <Chips items={meds} value={d.name} onPick={(name) => patch({ name, dose: events.find((e) => e.type === 'med' && e.data.name === name)?.data.dose })} />
@@ -136,7 +119,7 @@ export function Form({ kind, ev }: { kind: Kind; ev?: Ev }) {
 
       {kind === 'note' && <Note open value={note} onChange={setNote} />}
 
-      <Field label={kind === 'feeding' ? (start === null ? 'Terminó' : 'Empezó') : kind === 'sleep' ? 'Se durmió' : 'Hora'}>
+      <Field label={kind === 'sleep' ? 'Se durmió' : 'Hora'}>
         <When key={String(asleep)} value={start} onChange={setStart} />
       </Field>
       {kind === 'sleep' && !asleep && <Field label="Se despertó"><When value={end} onChange={setEnd} /></Field>}

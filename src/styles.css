@@ -37,7 +37,7 @@ strong { font-weight: 600 }
 .icon { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; flex: none; color: var(--ct); background: color-mix(in srgb, var(--c) var(--mix), var(--card)) }
 .primary { flex: 1; min-height: 56px; border-radius: 28px; padding: 0 24px; background: color-mix(in srgb, var(--c, var(--blue)) var(--deep), var(--bg)); color: #fff; font-weight: 600; font-size: 17px; width: 100% }
 .primary:disabled { background: var(--soft); color: var(--ink2) }
-.primary:active, .card:active, .row:active, .timer button:active, .chip:active { transform: scale(.98) }
+.primary:active, .card:active, .row:active, .timer > button:active, .chip:active { transform: scale(.98) }
 .ghost { flex: none; min-height: 56px; min-width: 56px; padding: 0 18px; border-radius: 28px; background: var(--soft); color: var(--ink2); display: grid; place-items: center }
 .chip { font-size: 15px; min-height: 44px; padding: 0 14px; border-radius: 22px; background: var(--soft); white-space: nowrap }
 .chip[aria-pressed=true] { background: color-mix(in srgb, var(--c, var(--accent)) var(--mix), var(--card)); color: var(--ct, var(--accent)); font-weight: 600 }
@@ -72,9 +72,9 @@ strong { font-weight: 600 }
 /* Lactancia */
 .timers { display: flex; justify-content: space-around; gap: 14px }
 .timer { flex: 0 1 150px; display: grid; gap: 12px; justify-items: center }
-.timer-time { font-size: clamp(26px, 7.9vw, 34px); font-weight: 300; line-height: 1.1; font-variant-numeric: tabular-nums; color: var(--ink2) } .timer.on .timer-time { color: var(--ct); font-weight: 400 }
-.timer button { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 60px; padding: 0 8px; border-radius: 30px; border: 2px solid color-mix(in srgb, var(--c) var(--deep), var(--bg)); background: var(--card); color: var(--ct); font-weight: 600; font-size: 17px; box-shadow: var(--shadow) } .timer button svg { width: 22px; height: 22px }
-.timer.on button { background: color-mix(in srgb, var(--c, var(--blue)) var(--deep), var(--bg)); color: #fff } .timer.on button svg { width: 16px; height: 16px }
+.timer-time { font-size: clamp(26px, 7.9vw, 34px); font-weight: 300; line-height: 1.1; font-variant-numeric: tabular-nums; color: var(--ink2) } .timer.on .timer-time, .timer.has .timer-time { color: var(--ct); font-weight: 400 }
+.timer > button { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 60px; padding: 0 8px; border-radius: 30px; border: 2px solid color-mix(in srgb, var(--c) var(--deep), var(--bg)); background: var(--card); color: var(--ct); font-weight: 600; font-size: 17px; box-shadow: var(--shadow) } .timer > button svg { width: 22px; height: 22px }
+.timer.on > button { background: color-mix(in srgb, var(--c, var(--blue)) var(--deep), var(--bg)); color: #fff } .timer.on > button svg { width: 16px; height: 16px }
 .or { text-align: center; text-transform: uppercase; font-size: 13px; letter-spacing: .04em; color: var(--ink2) }
 .timer-box { display: grid; gap: 22px; margin: 6px -18px 0; padding: 0 18px 30px; border-bottom: 1px solid var(--line) }
 

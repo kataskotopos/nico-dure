@@ -3,10 +3,10 @@ import { backend } from './backend'
 import { AgendaForm, HealthPage, AlertsPage } from './Agenda'
 import { loadAlerts } from './alerts'
 import { SummaryPage } from './Summary'
-import { FeedingPage } from './Feeding'
+import { FeedingEdit, FeedingPage } from './Feeding'
 import { Form } from './Form'
 import { AddPage, ShortcutsPage, Home } from './Home'
-import { KINDS } from './kinds'
+import { KINDS, isActive } from './kinds'
 import { replace, useRoute } from './router'
 import { SettingsPage } from './Settings'
 import { Diary } from './Diary'
@@ -42,14 +42,14 @@ function Join() {
 function Screen() {
   const [a, b, c] = useRoute()
   const { events, agenda } = useStore()
-  if (a === 'pecho') return <FeedingPage />
+  if (a === 'pecho' || (a === 'nuevo' && b === 'feeding')) return <FeedingPage />
   if (a === 'ficha' || a === 'agenda') return <HealthPage view={b} month={c} /> // 'agenda' es adonde llevan las notificaciones
   if (a === 'pediatra') return <SummaryPage tab={b} />
   if (a === 'avisos') return <AlertsPage />
   if (a === 'nuevo' && (b === 'turno' || b === 'vacuna')) return <AgendaForm key={'n' + b} kind={b} />
   if (a === 'editar') { const ev = agenda.find((e) => e.id === b); if (ev) return <AgendaForm key={b} kind={ev.type as 'turno' | 'vacuna'} ev={ev} /> }
   if (a === 'nuevo' && b in KINDS) return <Form key={'n' + b} kind={b as Kind} />
-  if (a === 'editar') { const ev = events.find((e) => e.id === b); if (ev) return <Form key={b} kind={ev.type} ev={ev} /> }
+  if (a === 'editar') { const ev = events.find((e) => e.id === b); if (ev?.type === 'feeding') return isActive(ev) ? <FeedingPage /> : <FeedingEdit key={b} ev={ev} />; if (ev) return <Form key={b} kind={ev.type} ev={ev} /> }
   if (a === 'diario') return <Diary filter={b} />
   if (a === 'dia') return <DayPage day={b} />
   if (a === 'agregar') return <AddPage />

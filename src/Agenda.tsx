@@ -175,7 +175,7 @@ export function AgendaForm({ kind, ev }: { kind: Type; ev?: Ev }) {
       </Field>
       {vaccine && <Choice value={done ? 'si' : 'no'} options={[['no', 'Pendiente'], ['si', 'Aplicada']]} onChange={(v) => mark(v === 'si')} />}
       <Field label={!vaccine ? 'Día y hora' : done ? 'Aplicada el' : 'Fecha'}>
-        <PickTime key={String(done)} label={vaccine ? 'Fecha' : 'Día y hora'} date={vaccine} value={at} max={vaccine && done ? Date.now() : undefined} onPick={(t) => setAt(vaccine ? dayStart(t).getTime() + 9 * HOUR : t)}>
+        <PickTime key={String(done)} label={vaccine ? 'Fecha' : 'Día y hora'} kind={vaccine ? 'date' : 'time'} value={at} max={vaccine && done ? Date.now() : undefined} onPick={(t) => setAt(vaccine ? dayStart(t).getTime() + 9 * HOUR : t)}>
           <span>{dayName(new Date(at))}{year(new Date(at))}{!vaccine && `, ${hhmm(at)}`}</span>
         </PickTime>
       </Field>

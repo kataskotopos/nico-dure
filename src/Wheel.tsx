@@ -43,9 +43,17 @@ function dateOnly(value: number, max?: number): Wheels {
   }
 }
 
-function Dialog({ value, max, date, onPick, onClose }: { value: number; max?: number; date?: boolean; onPick(t: number): void; onClose(): void }) {
+/** Solo minutos: cuánto duró */
+const minutes = (value: number): Wheels => ({
+  cols: [{ label: 'Minutos', width: '1fr', items: Array.from({ length: Math.max(120, Math.floor(value / MIN)) + 1 }, (_, i) => `${i} min`) }],
+  read: ([m]) => m * MIN, write: (t) => [Math.floor(t / MIN)],
+})
+type PickKind = 'time' | 'date' | 'minutes'
+const WHEELS = { time: dayAndTime, date: dateOnly, minutes }
+
+function Dialog({ value, max, kind, onPick, onClose }: { value: number; max?: number; kind: PickKind; onPick(t: number): void; onClose(): void }) {
   const ref = useRef<HTMLDialogElement>(null), els = useRef<(HTMLDivElement | null)[]>([]), ok = useRef<HTMLButtonElement>(null), timer = useRef(0), touching = useRef(false)
-  const [w] = useState(() => (date ? dateOnly : dayAndTime)(value, max))
+  const [w] = useState(() => WHEELS[kind](value, max)), date = kind === 'date'
   const row = (c: number) => Math.min(w.cols[c].items.length * (w.cols[c].loop ?? 1) - 1, Math.max(0, Math.round(els.current[c]!.scrollTop / H)))
   const index = () => w.cols.map((col, c) => row(c) % col.items.length)
   const future = (t: number) => !!max && t > max
@@ -93,7 +101,7 @@ function Dialog({ value, max, date, onPick, onClose }: { value: number; max?: nu
   }, [])
 
   return (
-    <dialog ref={ref} className="wheel" aria-label="Elegir fecha y hora" onClose={onClose} onClick={(e) => { if (e.target === e.currentTarget) e.currentTarget.close() }}>
+    <dialog ref={ref} className="wheel" aria-label={kind === 'minutes' ? 'Elegir minutos' : 'Elegir fecha y hora'} onClose={onClose} onClick={(e) => { if (e.target === e.currentTarget) e.currentTarget.close() }}>
       <div>
         <div className="wheels" style={{ gridTemplateColumns: w.cols.map((c) => c.width).join(' ') }}
           onTouchStart={() => { touching.current = true }} onTouchEnd={() => { touching.current = false; later() }} onTouchCancel={() => { touching.current = false; later() }}>
@@ -112,12 +120,12 @@ function Dialog({ value, max, date, onPick, onClose }: { value: number; max?: nu
 }
 
 /** Botón que muestra una fecha y abre la rueda para cambiarla */
-export function PickTime({ label, value, max, date, className = 'input when', children, onPick }: { label: string; value: number; max?: number; date?: boolean; className?: string; children: ReactNode; onPick(t: number): void }) {
+export function PickTime({ label, value, max, kind = 'time', className = 'input when', children, onPick }: { label: string; value: number; max?: number; kind?: PickKind; className?: string; children: ReactNode; onPick(t: number): void }) {
   const [open, setOpen] = useState(false)
   // El minuto que ya estaba puesto puede venir con segundos: si no lo mueven, no se toca
   const pick = (t: number) => onPick(t === Math.floor(value / MIN) * MIN ? value : t)
   return <>
     <button type="button" className={className} aria-label={label} onClick={() => setOpen(true)}>{children}</button>
-    {open && <Dialog value={value} max={max} date={date} onPick={pick} onClose={() => setOpen(false)} />}
+    {open && <Dialog value={value} max={max} kind={kind} onPick={pick} onClose={() => setOpen(false)} />}
   </>
 }

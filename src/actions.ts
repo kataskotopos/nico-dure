@@ -1,6 +1,6 @@
 import { save, remove, toast } from './store'
 import { running } from './kinds'
-import type { Ev, Side } from './types'
+import type { Ev, EvData, Side } from './types'
 
 /** Toca un lado: arranca, cambia de lado, o pausa si ya estaba corriendo ese. */
 export function toggleSide(e: Ev | undefined, side: Side) {
@@ -13,6 +13,53 @@ export function toggleSide(e: Ev | undefined, side: Side) {
   const segments = (e.data.segments ?? []).map((s) => (s.end === null ? { ...s, end: Math.max(now, s.start) } : s))
   if (was !== side) segments.push({ side, start: now, end: null })
   save({ ...e, data: { ...e.data, segments } })
+}
+
+/** Corrige el inicio de una toma con el cronómetro en marcha: el primer tramo se estira o se acorta con él */
+export function moveStart(e: Ev, to: number) {
+  const now = Date.now(), t = Math.min(to, now), all = e.data.segments ?? []
+  const segments = all.filter((s) => (s.end ?? Infinity) > t)
+  if (all.length && !segments.length) return toast('El inicio tiene que ser antes del final')
+  if (segments.length) segments[0] = { ...segments[0], start: t }
+  save({ ...e, started_at: new Date(t).toISOString(), data: { ...e.data, segments } })
+}
+
+/** Corrige el final: si estaba corriendo, la frena a esa hora */
+export function moveEnd(e: Ev, to: number) {
+  const t = Math.min(to, Date.now()), segments = (e.data.segments ?? []).filter((s) => s.start < t)
+  if (!segments.length) return toast('El final tiene que ser después del inicio')
+  segments.push({ ...segments.pop()!, end: t })
+  save({ ...e, data: { ...e.data, segments } })
+}
+
+export interface Closed { start: number; end: number; data: EvData }
+const secs = (d: EvData) => (d.l ?? 0) + (d.r ?? 0) + (d.both ?? 0)
+
+/** Una toma cerrada con otro inicio u otro final: lo que se agrega o se saca va al pecho de esa punta.
+ *  Correrla entera no cambia cuánto duró, y al acortarla primero se descuentan las pausas. */
+export function refit(was: Closed, start: number, end: number): EvData {
+  const d = { ...was.data }, span = Math.max(0, Math.round((end - start) / 1000)), grow = span - Math.round((was.end - was.start) / 1000)
+  const lastKey = d.both !== undefined ? 'both' : d.l && d.r ? (d.last === 'L' ? 'l' : 'r') : d.l ? 'l' : 'r'
+  const firstKey = d.both !== undefined ? 'both' : d.l && d.r ? (lastKey === 'l' ? 'r' : 'l') : lastKey
+  const before = Math.max(0, Math.round((was.start - start) / 1000)), after = Math.max(0, Math.round((end - was.end) / 1000))
+  if (grow > 0) {
+    const head = Math.min(before, after ? before : grow)
+    d[firstKey] = (d[firstKey] ?? 0) + head
+    d[lastKey] = (d[lastKey] ?? 0) + grow - head
+  } else if (grow < 0) {
+    let extra = Math.max(0, secs(d) - span)
+    for (const k of start > was.start && end >= was.end ? [firstKey, lastKey] as const : [lastKey, firstKey] as const) {
+      const cut = Math.min(extra, d[k] ?? 0)
+      d[k] = (d[k] ?? 0) - cut; extra -= cut
+    }
+  }
+  return d
+}
+
+/** Cambia cuánto fue de cada lado; si no entra entre el inicio y el final, corre el final */
+export function resize(c: Closed, data: EvData): Closed {
+  if (data.both === undefined && !(data.l && data.r)) data = { ...data, last: data.l ? 'L' : 'R' }
+  return { start: c.start, end: Math.max(c.end, c.start + secs(data) * 1000), data }
 }
 
 export function finishFeeding(e: Ev, edit: (id: string) => void) {

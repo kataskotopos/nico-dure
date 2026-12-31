@@ -71,7 +71,7 @@ export function DayPage({ day: key }: { day?: string }) {
     <Page title="Día">
       <div className="daynav">
         <button className="round" onClick={() => move(-1)} aria-label="Día anterior"><ChevronLeft /></button>
-        <PickTime className="pick" label="Elegir día" date value={day.getTime()} max={now} onPick={(t) => replace('dia/' + dayKey(t))}>{dayName(day, now)}</PickTime>
+        <PickTime className="pick" label="Elegir día" kind="date" value={day.getTime()} max={now} onPick={(t) => replace('dia/' + dayKey(t))}>{dayName(day, now)}</PickTime>
         <button className="round" disabled={next > now} onClick={() => move(1)} aria-label="Día siguiente"><ChevronRight /></button>
       </div>
       <div className="panel"><Strip events={events} day={day} now={now} show={PATTERN} /><Summary t={totals(events, day, now)} /></div>

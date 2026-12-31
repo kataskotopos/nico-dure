@@ -1,13 +1,14 @@
 import { Square, Timer, Trash2 } from 'lucide-react'
 import { useState } from 'react'
-import { discard, finishFeeding, toggleSide } from './actions'
+import { discard, finishFeeding, moveEnd, moveStart, refit, resize, toggleSide, type Closed } from './actions'
 import { KINDS, isActive, running, sideMs, sideName } from './kinds'
 import { LullabyButton } from './Lullaby'
 import { back, go } from './router'
-import { save, toast, useStore } from './store'
-import { MIN, clock, dayName, hhmm, ms, useNow } from './time'
+import { remove, save, toast, useStore } from './store'
+import { MIN, clock, ms, useNow } from './time'
 import { Choice, Field, Note, Page, When } from './ui'
-import type { Ev, Side } from './types'
+import { PickTime } from './Wheel'
+import type { Ev, EvData, Side } from './types'
 
 export function SideTimers({ ev }: { ev?: Ev }) {
   const on = ev && running(ev)
@@ -39,7 +40,6 @@ export function FeedingPage() {
   // Con el temporizador en marcha los campos quedan en su lugar y muestran lo que va pasando
   const on = ev && running(ev), used = ev && (['L', 'R'] as Side[]).filter((x) => sideMs(ev, x, now) > 0 || on === x)
   const stop = ev?.data.segments?.at(-1)?.end ?? now
-  const first = ev?.data.segments?.[0]?.start
 
   const done = () => {
     if (ev) {
@@ -62,15 +62,57 @@ export function FeedingPage() {
       {ev && <button className="ghost" aria-label="Borrar" onClick={() => { discard(ev); back() }}><Trash2 /></button>}
       <button className="primary" disabled={!ready} onClick={done}>Guardar</button></>}>
       <Field label="Inicio">{ev
-        ? <When value={ms(ev.started_at)} onChange={(t) => t !== null && save({ ...ev, started_at: new Date(Math.min(t, first ?? t)).toISOString() })} />
+        ? <When value={ms(ev.started_at)} onChange={(t) => t !== null && moveStart(ev, t)} />
         : <When value={start} onChange={setStart} />}</Field>
       <Field label="Fin">{ev
-        ? <div className="input when"><span>{on ? 'En curso' : `${dayName(new Date(stop), now)}, ${hhmm(stop)}`}</span></div>
+        ? <When value={stop} text={on ? 'En curso' : undefined} onChange={(t) => t !== null && moveEnd(ev, t)} />
         : <When value={end} onChange={setEnd} />}</Field>
       <Field label="Pecho"><Choice<Side | 'both'> disabled={!!ev} value={used ? (used.length > 1 ? 'both' : used[0]) : side} options={[['L', 'Izquierdo'], ['R', 'Derecho'], ['both', 'Ambos']]} onChange={setSide} /></Field>
       <div className="timer-box">
         <p className="or">{ev ? 'Temporizador' : 'o iniciar un temporizador'}</p>
         <SideTimers ev={ev} />
+      </div>
+      <Note value={note} onChange={setNote} />
+    </Page>
+  )
+}
+
+/** Una toma ya cerrada: la misma pantalla que con el cronómetro, para corregirla */
+export function FeedingEdit({ ev }: { ev: Ev }) {
+  const now = useNow(30_000)
+  // `was` es desde dónde se corrige; inicio y final se aplican encima, así el orden en que se tocan no importa
+  const [was, setWas] = useState<Closed>(() => ({ start: ms(ev.started_at), end: ms(ev.ended_at!), data: ev.data }))
+  const [start, setStart] = useState(was.start), [end, setEnd] = useState(was.end)
+  const [note, setNote] = useState(ev.note ?? '')
+  const d = refit(was, start, end), total = (d.l ?? 0) + (d.r ?? 0) + (d.both ?? 0)
+  const change = (data: EvData) => { const c = resize({ start, end, data: d }, data); setWas(c); setEnd(c.end) }
+  const pick = (side: Side | 'both') => {
+    const { l = 0, r = 0 } = ev.data, part = Math.round(total * l / (l + r || 1))
+    if (side === 'L') change({ l: total, r: 0 })
+    else if (side === 'R') change({ l: 0, r: total })
+    else change(l && r ? { l: part, r: total - part, last: ev.data.last } : { both: total })
+  }
+  const problem = end < start || (end === start && total > 0) ? 'El final tiene que ser después del inicio' : Math.max(start, end) > now + 10 * MIN ? 'Esa hora todavía no pasó' : null
+  const done = () => {
+    save({ ...ev, started_at: new Date(start).toISOString(), ended_at: new Date(end).toISOString(), data: d, note })
+    toast('Cambios guardados'); back()
+  }
+  const time = (key: 'l' | 'r' | 'both', name: string) => (
+    <div className={'timer' + (d[key] ? ' has' : '')} key={key}>
+      <span className="timer-time">{clock((d[key] ?? 0) * 1000)}</span>
+      <PickTime className="" kind="minutes" label={`${name}: corregir minutos`} value={(d[key] ?? 0) * 1000} onPick={(t) => change({ ...d, [key]: Math.round(t / 1000) })}><Timer />{name}</PickTime>
+    </div>
+  )
+  return (
+    <Page kind="feeding" title={KINDS.feeding.label} footer={<>
+      <button className="ghost" aria-label="Borrar" onClick={() => { remove(ev); back() }}><Trash2 /></button>
+      <button className="primary" disabled={!!problem} onClick={done}>{problem ?? 'Guardar'}</button></>}>
+      <Field label="Inicio"><When value={start} onChange={(t) => t !== null && setStart(t)} /></Field>
+      <Field label="Fin"><When value={end} onChange={(t) => t !== null && setEnd(t)} /></Field>
+      <Field label="Pecho"><Choice<Side | 'both'> value={d.both !== undefined || (d.l && d.r) ? 'both' : d.r ? 'R' : 'L'} options={[['L', 'Izquierdo'], ['R', 'Derecho'], ['both', 'Ambos']]} onChange={pick} /></Field>
+      <div className="timer-box">
+        <p className="or">Duración</p>
+        <div className="timers">{d.both !== undefined ? time('both', 'Ambos') : <>{time('l', sideName.L)}{time('r', sideName.R)}</>}</div>
       </div>
       <Note value={note} onChange={setNote} />
     </Page>
