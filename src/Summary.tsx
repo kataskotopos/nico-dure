@@ -85,7 +85,7 @@ function Since({ from, now }: { from: number; now: number }) {
   const overdue = pending.length > 0 && ms(pending[0].started_at) < dayStart(now).getTime()
   const temps = recent.filter((e) => e.type === 'temp' && e.data.value), top = temps.reduce<Ev | null>((m, e) => (!m || e.data.value! > m.data.value! ? e : m), null)
   const meds = new Map<string, Ev[]>()
-  for (const e of recent) if (e.type === 'med' && e.data.name) { const k = e.data.name.trim().toLocaleLowerCase('es'); meds.set(k, [...(meds.get(k) ?? []), e]) }
+  for (const e of recent) if (e.type === 'med' && e.data.name && !e.data.daily) { const k = e.data.name.trim().toLocaleLowerCase('es'); meds.set(k, [...(meds.get(k) ?? []), e]) }
   const sizes = [measure('weight', 'Peso', 'kg', 3), measure('height', 'Largo', 'cm', 1), measure('head', 'Cabeza', 'cm', 1)]
   return <>
     {sizes.some(Boolean) && <Group kind="weight" title="Crecimiento">{sizes[0]}{sizes[1]}{sizes[2]}</Group>}

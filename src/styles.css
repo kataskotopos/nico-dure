@@ -191,3 +191,12 @@ dialog.wheel { width: min(330px, calc(100% - 32px)); margin: auto; padding: 0; b
 .wheels ul { list-style: none; margin: 0; padding: 95px 0 } .wheels li { height: 40px; scroll-snap-align: center; cursor: pointer }
 .wheels span { display: block; padding: 0 6px; font-size: 21px; line-height: 40px; white-space: nowrap; font-variant-numeric: tabular-nums; backface-visibility: hidden }
 .wheel footer { display: grid; grid-template-columns: 1fr 1fr; gap: 8px } .wheel footer button { height: 48px; border-radius: 99px; background: color-mix(in srgb, var(--ink) 9%, transparent); font-size: 17px; font-weight: 500; color: var(--ink) } .wheel footer button:disabled { opacity: .45 }
+/* Para marcar todos los días */
+.daily { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin: -4px 0 6px }
+.daily button { display: flex; align-items: center; gap: 10px; min-height: 56px; min-width: 0; padding: 8px 14px; border-radius: 28px; background: var(--card); box-shadow: var(--shadow); text-align: left; color: var(--ink) } .daily button:active { transform: scale(.98) }
+.daily i { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 9px; border: 2px solid color-mix(in srgb, var(--ink2) 55%, transparent) } .daily i svg { width: 17px; height: 17px; stroke-width: 3; color: #fff }
+.daily span { display: grid; min-width: 0 } .daily strong { font-size: 16px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .daily small { font-size: 13px; color: var(--ink2) }
+.daily [aria-checked=true] i { border-color: transparent; background: color-mix(in srgb, var(--c) var(--deep), var(--bg)) } .daily [aria-checked=true] strong { text-decoration: line-through; color: var(--ink2); font-weight: 500 }
+.daily-row { display: flex; align-items: center; gap: 12px } .daily-row .input { flex: 1; min-width: 0 }
+.switch { flex: none; width: 54px; height: 32px; padding: 3px; border-radius: 99px; background: color-mix(in srgb, var(--ink) 16%, transparent); transition: background .15s } .switch i { display: block; width: 26px; height: 26px; border-radius: 99px; background: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / .25); transition: transform .15s }
+.switch[aria-checked=true] { background: var(--accent) } .switch[aria-checked=true] i { transform: translateX(22px) }

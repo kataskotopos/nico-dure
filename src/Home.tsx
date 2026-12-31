@@ -3,6 +3,7 @@ import { finishFeeding, wakeUp } from './actions'
 import { backend } from './backend'
 import { SideTimers } from './Feeding'
 import { Notices } from './Agenda'
+import { DailyCards } from './Daily'
 import { Away } from './Away'
 import { LullabyButton } from './Lullaby'
 import { GROUPS, KINDS, detail, isActive, lastSide, num, running, feedMs, title } from './kinds'
@@ -84,7 +85,7 @@ export function Home() {
   const favs = useFavs()
   const fam = profile!.family
   const edit = (id: string) => go('editar/' + id)
-  const last = (k: Kind) => events.find((e) => e.type === k)
+  const last = (k: Kind) => events.find((e) => e.type === k && !e.data.daily)
 
   const since = (k: Kind) => {
     const e = last(k)
@@ -138,7 +139,7 @@ export function Home() {
 
         <div className="cards">
           {favs.map((k) => {
-            const n = todays.filter((e) => e.type === k).length, s = since(k)
+            const n = todays.filter((e) => e.type === k && !e.data.daily).length, s = since(k)
             return (
               <div key={k} className={'card c-' + KINDS[k].color}>
                 <button className="card-main" onClick={() => go('diario/' + k)} aria-label={[KINDS[k].label, s, n && `${n} hoy`].filter(Boolean).join(', ')}>
@@ -153,6 +154,7 @@ export function Home() {
           })}
           <button className="card new" onClick={() => go('accesos')} aria-label="Agregar acceso directo"><Plus />Agregar</button>
         </div>
+        <DailyCards now={now} />
         {[0, 1, 2].map((n) => {
           const day = addDays(dayStart(now), -n), end = addDays(day, 1).getTime()
           const list = events.filter((e) => ms(e.started_at) >= day.getTime() && ms(e.started_at) < end && !isActive(e))

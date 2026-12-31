@@ -44,7 +44,7 @@ function supabaseBackend(url: string, key: string): Backend {
       const members = ok(await sb.from('members').select('user_id,name,role').order('created_at'))!
       const me = members.find((m) => m.user_id === session.user.id)
       if (!me) return null
-      const family = ok(await sb.from('families').select('id,baby_name,birth_date,sex,photo,carer_name').single())
+      const family = ok(await sb.from('families').select('id,baby_name,birth_date,sex,photo,carer_name,daily').single())
       return { family, members, me } as Profile
     },
     async join(code, name) {
@@ -126,7 +126,7 @@ function demoBackend(): Backend {
       const db = read()
       const me = { user_id: 'yo', name, role: 'admin' as const }
       const birth = new Date(Date.now() - 160 * 864e5).toISOString().slice(0, 10)
-      db.profile = { me, members: [me], family: db.profile?.family ?? { id: 'demo', baby_name: 'Bebé', birth_date: birth, sex: 'M', photo: null } }
+      db.profile = { me, members: [me], family: db.profile?.family ?? { id: 'demo', baby_name: 'Bebé', birth_date: birth, sex: 'M', photo: null, daily: [{ name: 'Vitamina', on: true }, { name: 'Probiótico', on: true }] } }
       write(db)
     },
     async leave() { localStorage.removeItem(K) },

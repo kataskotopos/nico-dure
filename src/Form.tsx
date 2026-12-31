@@ -17,7 +17,7 @@ const recent = <T,>(events: Ev[], type: Kind, get: (e: Ev) => T | undefined, n: 
 export function Form({ kind, ev }: { kind: Kind; ev?: Ev }) {
   const { events } = useStore()
   const now = useNow(30_000)
-  const prev = useMemo(() => events.find((e) => e.type === kind && e.id !== ev?.id), []) // al abrir
+  const prev = useMemo(() => events.find((e) => e.type === kind && e.id !== ev?.id && !e.data.daily), []) // al abrir
   const [start, setStart] = useState<number | null>(ev ? ms(ev.started_at) : null)
   const [end, setEnd] = useState<number | null>(ev?.ended_at ? ms(ev.ended_at) : null)
   const [note, setNote] = useState(ev?.note ?? '')
@@ -61,7 +61,7 @@ export function Form({ kind, ev }: { kind: Kind; ev?: Ev }) {
     back()
   }
 
-  const meds = recent(events, 'med', (e) => e.data.name, 8)
+  const meds = recent(events, 'med', (e) => (e.data.daily ? undefined : e.data.name), 8)
   const lastMed = kind === 'med' && d.name?.trim()
     ? events.find((e) => e.type === 'med' && e.id !== ev?.id && e.data.name?.toLowerCase() === d.name!.trim().toLowerCase()) : undefined
   const sleeping = kind === 'sleep' && !ev ? events.find((e) => e.type === 'sleep' && isActive(e)) : undefined

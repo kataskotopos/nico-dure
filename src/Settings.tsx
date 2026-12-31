@@ -2,6 +2,7 @@ import { ChevronRight } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { backend } from './backend'
 import { parseExport } from './importCsv'
+import { DailySettings } from './Daily'
 import { PhotoCrop } from './PhotoCrop'
 import { setTheme, useTheme } from './theme'
 import { forgetAlerts } from './alerts'
@@ -86,6 +87,8 @@ export function SettingsPage() {
         <button className="input link" onClick={() => go('ficha')}>Turnos y vacunas<ChevronRight /></button>
         <button className="input link" onClick={() => go('avisos')}>Avisos<ChevronRight /></button>
       </Field>
+
+      {admin && <DailySettings />}
 
       <Field label="Botón de música">
         <Choice value={shown ? 'si' : 'no'} options={[['si', 'Mostrar'], ['no', 'Ocultar']]} onChange={(v) => setLullabies(v === 'si')} />

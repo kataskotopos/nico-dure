@@ -34,6 +34,8 @@ select t.ok((select created_by_name || updated_by_name || note from events) = 'A
 select t.ok((select count(*) from my_invites()) = 0, 'cuidado no ve códigos');
 update families set baby_name = 'x';
 select t.ok((select baby_name from families) = 'Uno', 'cuidado no edita el perfil');
+update families set daily = '[]';
+select t.ok((select jsonb_array_length(daily) from families) = 2, 'cuidado ve los diarios y no los edita');
 select t.ok(t.fails($$select remove_member('00000000-0000-0000-0000-00000000000a')$$), 'cuidado no quita personas');
 select t.ok(t.fails($$delete from events$$), 'nadie borra de verdad');
 select t.ok(t.fails($$update members set role = 'admin'$$), 'no se sube de rol');
