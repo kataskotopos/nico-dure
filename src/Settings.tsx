@@ -10,8 +10,9 @@ import { setLullabies, useLullaby } from './Lullaby'
 import { ALL, KINDS } from './kinds'
 import { importAll, leave, sync, toast, updateFamily, useStore } from './store'
 import { go } from './router'
-import { dayKey } from './time'
+import { fromKey, dayKey } from './time'
 import { Choice, Field, Page } from './ui'
+import { PickTime } from './Wheel'
 import type { Invite, Member } from './types'
 
 const LEAVE = '#salir' // no choca con el nombre de una persona
@@ -68,7 +69,7 @@ export function SettingsPage() {
           <input type="file" accept="image/*" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) setPhoto(f) }} />
         </label>
         <input className="input" aria-label="Nombre" maxLength={60} value={name} onChange={(e) => setName(e.target.value)} />
-        <input className="input" aria-label="Fecha de nacimiento" type="date" max={dayKey(Date.now())} value={birth} onChange={(e) => setBirth(e.target.value)} />
+        <PickTime label="Fecha de nacimiento" date value={birth ? fromKey(birth).getTime() : Date.now()} max={Date.now()} onPick={(t) => setBirth(dayKey(t))}><span>{birth ? fromKey(birth).toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' }) : 'Fecha de nacimiento'}</span></PickTime>
         {(name !== family.baby_name || birth !== family.birth_date) && <button className="primary" disabled={!name.trim() || !birth} onClick={() => attempt(() => updateFamily({ baby_name: name.trim(), birth_date: birth }), 'Guardado')}>Guardar</button>}
         <Choice value={family.sex ?? 'M'} options={[['M', 'Nene'], ['F', 'Nena']]} onChange={(sex) => void attempt(() => updateFamily({ sex }), 'Guardado')} />
       </Field>}

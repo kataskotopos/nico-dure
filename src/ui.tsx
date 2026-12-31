@@ -2,7 +2,8 @@ import { ChevronLeft, Minus, Plus } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { KINDS } from './kinds'
 import { back, replace } from './router'
-import { MIN, hhmm, toInput, dayName, useNow } from './time'
+import { MIN, hhmm, dayName, useNow } from './time'
+import { PickTime } from './Wheel'
 import type { Kind } from './types'
 
 export const Icon = ({ kind }: { kind: Kind }) => <span className={'icon c-' + KINDS[kind].color}>{KINDS[kind].icon}</span>
@@ -55,11 +56,7 @@ export function When({ value, onChange }: { value: number | null; onChange(t: nu
   const now = useNow(10_000)
   const t = value ?? now
   return (
-      <label className="input when">
-        <span>{dayName(new Date(t), now)}, {hhmm(t)}</span>
-        <input type="datetime-local" aria-label="Fecha y hora" value={toInput(t)} max={toInput(now + 10 * MIN)}
-          onChange={(e) => { const v = Date.parse(e.target.value); if (!isNaN(v)) onChange(v) }} />
-      </label>
+    <PickTime label="Fecha y hora" value={t} max={now + 10 * MIN} onPick={onChange}><span>{dayName(new Date(t), now)}, {hhmm(t)}</span></PickTime>
   )
 }
 

@@ -47,9 +47,6 @@ export const age = (birth: string, now: number) => {
   if (y >= 2) return pl(y, 'año', 'años') + (months % 12 ? ` y ${pl(months % 12, 'mes', 'meses')}` : '')
   return [months && pl(months, 'mes', 'meses'), (days || !months) && pl(days, 'día', 'días')].filter(Boolean).join(' y ')
 }
-/** valor para <input type="datetime-local"> en hora local */
-export const toInput = (t: number) => `${dayKey(t)}T${hhmm(t)}`
-
 export function useNow(every: number) {
   const [now, set] = useState(Date.now())
   useEffect(() => {

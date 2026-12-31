@@ -6,8 +6,9 @@ import { backend } from './backend'
 import { KINDS } from './kinds'
 import { back, go, replace } from './router'
 import { remove, save, toast, useStore } from './store'
-import { HOUR, addDays, dayKey, dayName, dayStart, dur, fromKey, hhmm, ms, toInput, useNow } from './time'
+import { HOUR, addDays, dayKey, dayName, dayStart, dur, fromKey, hhmm, ms, useNow } from './time'
 import { Choice, Field, Icon, Note, Page, SectionTabs, Stepper } from './ui'
+import { PickTime } from './Wheel'
 import type { Ev } from './types'
 
 type Type = 'turno' | 'vacuna'
@@ -174,12 +175,9 @@ export function AgendaForm({ kind, ev }: { kind: Type; ev?: Ev }) {
       </Field>
       {vaccine && <Choice value={done ? 'si' : 'no'} options={[['no', 'Pendiente'], ['si', 'Aplicada']]} onChange={(v) => mark(v === 'si')} />}
       <Field label={!vaccine ? 'Día y hora' : done ? 'Aplicada el' : 'Fecha'}>
-        <label className="input when">
+        <PickTime key={String(done)} label={vaccine ? 'Fecha' : 'Día y hora'} date={vaccine} value={at} max={vaccine && done ? Date.now() : undefined} onPick={(t) => setAt(vaccine ? dayStart(t).getTime() + 9 * HOUR : t)}>
           <span>{dayName(new Date(at))}{year(new Date(at))}{!vaccine && `, ${hhmm(at)}`}</span>
-          {vaccine
-            ? <input type="date" aria-label="Fecha" max={done ? dayKey(Date.now()) : undefined} value={dayKey(at)} onChange={(e) => { if (e.target.value) setAt(fromKey(e.target.value).getTime() + 9 * HOUR) }} />
-            : <input type="datetime-local" aria-label="Día y hora" value={toInput(at)} onChange={(e) => { const v = Date.parse(e.target.value); if (!isNaN(v)) setAt(v) }} />}
-        </label>
+        </PickTime>
       </Field>
       {!vaccine && <Field label="Dónde">
         {places.length > 0 && <div className="chips">{places.map((p) => <button key={p} className="chip" aria-pressed={p === place} onClick={() => setPlace(p)}>{p}</button>)}</div>}

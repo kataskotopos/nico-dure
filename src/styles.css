@@ -88,9 +88,7 @@ strong { font-weight: 600 }
 .input { width: 100%; min-height: 54px; padding: 12px 20px; border-radius: 27px; border: 1px solid var(--line); background: var(--soft); font-size: 17px; -webkit-appearance: none; appearance: none; display: block }
 .input::placeholder { color: var(--ink2); opacity: 1 } textarea.input { border-radius: 20px; resize: vertical }
 .when { position: relative; display: flex; align-items: center; justify-content: space-between } .when em { font-style: normal; color: var(--ct, var(--accent)); font-size: 15px }
-.when:focus-within { outline: 3px solid var(--accent) }
-.when input, .daynav input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; -webkit-appearance: none; appearance: none }
-.when input::-webkit-calendar-picker-indicator, .daynav input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer }
+.when { width: 100%; text-align: left; cursor: pointer } .when:focus-visible { outline: 3px solid var(--accent) }
 .choice { display: flex; background: var(--soft); border-radius: 27px; padding: 4px } .choice button { flex: 1; min-height: 46px; padding: 0 6px; border-radius: 23px; color: var(--ink2) }
 .choice [aria-checked=true] { background: var(--raised); color: var(--ct, var(--accent)); font-weight: 600; box-shadow: 0 1px 8px rgb(30 50 80 / .1) }
 .choice.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; background: none; padding: 0 } .choice.grid button { min-height: 72px; border-radius: 26px; background: var(--soft); color: var(--ink); font-size: 18px }
@@ -103,7 +101,7 @@ strong { font-weight: 600 }
 .panel { display: grid; gap: 10px; width: 100%; text-align: left; border: 1px solid var(--line); border-radius: 22px; padding: 14px 16px; grid-template-columns: minmax(0, 1fr) }
 .panel h2 { font-size: 16px; font-weight: 600; display: flex; align-items: center; gap: 2px } .panel h2 svg { width: 18px; height: 18px; color: var(--ink2) }
 .body .row { box-shadow: none; border: 1px solid var(--line) }
-.daynav { display: flex; justify-content: space-between; align-items: center } .daynav label { position: relative; font-size: 18px; font-weight: 600; padding: 10px 14px }
+.daynav { display: flex; justify-content: space-between; align-items: center } .daynav .pick { background: none; border-radius: 99px; font-size: 18px; font-weight: 600; padding: 10px 14px }
 .strip { position: relative; height: 44px; background: var(--soft); border-radius: 6px; overflow: hidden }
 .strip i { position: absolute; top: 0; bottom: 0 } .tick { width: 1px; background: var(--line) } .future { right: 0; background: var(--bg); opacity: .65 }
 .mark { background: var(--c); border-radius: 3px; box-shadow: 0 0 0 1px var(--bg) } .mark.long { opacity: .55 }
@@ -183,3 +181,13 @@ dialog.songs { width: 100%; max-width: 600px; margin: auto auto 0; padding: 0; b
 .notice small { display: block; font-size: 14px; color: var(--ink2); line-height: 1.35 } .away button:first-child { padding-block: 10px }
 .video { position: sticky; bottom: 0; display: grid; gap: 10px; margin: 0 -18px; padding: 10px 18px calc(14px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--bg) } .video > div { display: flex; align-items: center; justify-content: space-between; gap: 12px } .video small { display: block; font-weight: 400; font-size: 14px; color: var(--ink2) } .video iframe { width: 100%; aspect-ratio: 16 / 9; min-height: 200px; border: 0; border-radius: 16px; background: #000 } .video p { margin: 0 } .video a { color: var(--accent); text-decoration: underline }
 .since { margin: 0 0 -6px; font-size: 15px; font-weight: 600; color: var(--ink2) }
+/* Rueda para elegir fecha y hora */
+dialog.wheel { width: min(330px, calc(100% - 32px)); margin: auto; padding: 0; border: 1px solid var(--line); border-radius: 34px; background: var(--card); color: var(--ink); box-shadow: 0 18px 50px rgb(15 25 40 / .3); user-select: none; -webkit-user-select: none }
+.wheel::backdrop { background: rgb(15 25 40 / .4) } .wheel > div { display: grid; gap: 14px; padding: 16px 14px 14px }
+.wheels { position: relative; display: grid; gap: 8px; padding: 0 10px; text-align: center }
+.wheels::before { content: ''; position: absolute; inset: 95px 0; border-radius: 99px; background: color-mix(in srgb, var(--ink) 9%, transparent) }
+.wheels > div { position: relative; height: 230px; overflow: hidden auto; scroll-snap-type: y mandatory; overscroll-behavior: contain; scrollbar-width: none; outline: 0; border-radius: 14px; -webkit-mask: linear-gradient(transparent, #000 30%, #000 70%, transparent); mask: linear-gradient(transparent, #000 30%, #000 70%, transparent) }
+.wheels > div::-webkit-scrollbar { display: none } .wheels > div:focus-visible { box-shadow: inset 0 0 0 2px var(--accent) }
+.wheels ul { list-style: none; margin: 0; padding: 95px 0 } .wheels li { height: 40px; scroll-snap-align: center; cursor: pointer }
+.wheels span { display: block; padding: 0 6px; font-size: 21px; line-height: 40px; white-space: nowrap; font-variant-numeric: tabular-nums; backface-visibility: hidden }
+.wheel footer { display: grid; grid-template-columns: 1fr 1fr; gap: 8px } .wheel footer button { height: 48px; border-radius: 99px; background: color-mix(in srgb, var(--ink) 9%, transparent); font-size: 17px; font-weight: 500; color: var(--ink) } .wheel footer button:disabled { opacity: .45 }

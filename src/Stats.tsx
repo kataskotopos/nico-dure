@@ -8,6 +8,7 @@ import { go, replace } from './router'
 import { useStore } from './store'
 import { HOUR, addDays, dayKey, dayName, dayStart, dur, fromKey, ms, useNow } from './time'
 import { Choice, Page, SectionTabs } from './ui'
+import { PickTime } from './Wheel'
 import type { Ev, Kind } from './types'
 
 // Lactancia y biberón comparten el verde en la app; en los gráficos hay que distinguirlos.
@@ -70,7 +71,7 @@ export function DayPage({ day: key }: { day?: string }) {
     <Page title="Día">
       <div className="daynav">
         <button className="round" onClick={() => move(-1)} aria-label="Día anterior"><ChevronLeft /></button>
-        <label>{dayName(day, now)}<input type="date" aria-label="Elegir día" value={dayKey(day)} max={dayKey(now)} onChange={(e) => e.target.value && replace('dia/' + e.target.value)} /></label>
+        <PickTime className="pick" label="Elegir día" date value={day.getTime()} max={now} onPick={(t) => replace('dia/' + dayKey(t))}>{dayName(day, now)}</PickTime>
         <button className="round" disabled={next > now} onClick={() => move(1)} aria-label="Día siguiente"><ChevronRight /></button>
       </div>
       <div className="panel"><Strip events={events} day={day} now={now} show={PATTERN} /><Summary t={totals(events, day, now)} /></div>
