@@ -62,6 +62,20 @@ export function resize(c: Closed, data: EvData): Closed {
   return { start: c.start, end: Math.max(c.end, c.start + secs(data) * 1000), data }
 }
 
+/** Se puede seguir una toma guardada si es la última, terminó hace poco y se sabe cuánto fue de cada lado */
+export const canResume = (e: Ev, events: Ev[], now: number) =>
+  e.data.both === undefined && !!e.ended_at && now - Date.parse(e.ended_at) < 2 * 3_600_000
+  && !events.some((x) => x.type === 'feeding' && x.id !== e.id && (!x.ended_at || x.started_at > e.started_at))
+
+/** Vuelve a poner en marcha una toma guardada: conserva lo de cada lado y lo que pasó en el medio queda como pausa */
+export function resume(e: Ev, c: Closed, side: Side, note: string) {
+  const now = Date.now(), { l = 0, r = 0, last } = c.data, end = Math.min(c.end, now)
+  const tail: Side = l && r ? last ?? 'R' : l ? 'L' : 'R', head: Side = tail === 'L' ? 'R' : 'L'
+  const len = (s: Side) => (s === 'L' ? l : r) * 1000
+  const segments = [{ side: head, start: c.start, end: c.start + len(head) }, { side: tail, start: end - len(tail), end }].filter((s) => s.end > s.start)
+  save({ ...e, started_at: new Date(c.start).toISOString(), ended_at: null, note, data: { segments: [...segments, { side, start: now, end: null }] } })
+}
+
 export function finishFeeding(e: Ev, edit: (id: string) => void) {
   const now = Date.now()
   const segs = (e.data.segments ?? []).map((s) => ({ ...s, end: s.end ?? Math.max(now, s.start) }))

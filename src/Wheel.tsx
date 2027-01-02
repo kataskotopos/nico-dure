@@ -95,13 +95,14 @@ function Dialog({ value, max, kind, onPick, onClose }: { value: number; max?: nu
 
   useLayoutEffect(() => {
     ref.current!.showModal()
+    ref.current!.focus() // si no, iOS le dibuja el foco a la primera rueda
     w.write(value).forEach((i, c) => go(c, w.cols[c].items.length * ((w.cols[c].loop ?? 1) >> 1) + i, false))
     paint()
     return () => clearTimeout(timer.current)
   }, [])
 
   return (
-    <dialog ref={ref} className="wheel" aria-label={kind === 'minutes' ? 'Elegir minutos' : 'Elegir fecha y hora'} onClose={onClose} onClick={(e) => { if (e.target === e.currentTarget) e.currentTarget.close() }}>
+    <dialog ref={ref} tabIndex={-1} className="wheel" aria-label={kind === 'minutes' ? 'Elegir minutos' : 'Elegir fecha y hora'} onClose={onClose} onClick={(e) => { if (e.target === e.currentTarget) e.currentTarget.close() }}>
       <div>
         <div className="wheels" style={{ gridTemplateColumns: w.cols.map((c) => c.width).join(' ') }}
           onTouchStart={() => { touching.current = true }} onTouchEnd={() => { touching.current = false; later() }} onTouchCancel={() => { touching.current = false; later() }}>

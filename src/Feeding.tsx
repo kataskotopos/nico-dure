@@ -1,6 +1,6 @@
 import { Square, Timer, Trash2 } from 'lucide-react'
-import { useState } from 'react'
-import { discard, finishFeeding, moveEnd, moveStart, refit, resize, toggleSide, type Closed } from './actions'
+import { useState, type ReactNode } from 'react'
+import { canResume, discard, finishFeeding, moveEnd, moveStart, refit, resize, resume, toggleSide, type Closed } from './actions'
 import { KINDS, isActive, running, sideMs, sideName } from './kinds'
 import { LullabyButton } from './Lullaby'
 import { back, go } from './router'
@@ -79,6 +79,7 @@ export function FeedingPage() {
 
 /** Una toma ya cerrada: la misma pantalla que con el cronómetro, para corregirla */
 export function FeedingEdit({ ev }: { ev: Ev }) {
+  const { events } = useStore()
   const now = useNow(30_000)
   // `was` es desde dónde se corrige; inicio y final se aplican encima, así el orden en que se tocan no importa
   const [was, setWas] = useState<Closed>(() => ({ start: ms(ev.started_at), end: ms(ev.ended_at!), data: ev.data }))
@@ -97,10 +98,16 @@ export function FeedingEdit({ ev }: { ev: Ev }) {
     save({ ...ev, started_at: new Date(start).toISOString(), ended_at: new Date(end).toISOString(), data: d, note })
     toast('Cambios guardados'); back()
   }
+  const live = !problem && canResume(ev, events, now)
+  const minutes = (key: 'l' | 'r' | 'both', label: string, className: string, text: ReactNode) => (
+    <PickTime className={className} kind="minutes" label={label} value={(d[key] ?? 0) * 1000} onPick={(t) => change({ ...d, [key]: Math.round(t / 1000) })}>{text}</PickTime>
+  )
   const time = (key: 'l' | 'r' | 'both', name: string) => (
     <div className={'timer' + (d[key] ? ' has' : '')} key={key}>
-      <span className="timer-time">{clock((d[key] ?? 0) * 1000)}</span>
-      <PickTime className="" kind="minutes" label={`${name}: corregir minutos`} value={(d[key] ?? 0) * 1000} onPick={(t) => change({ ...d, [key]: Math.round(t / 1000) })}><Timer />{name}</PickTime>
+      {minutes(key, `${name}: corregir minutos`, 'timer-time', clock((d[key] ?? 0) * 1000))}
+      {live && key !== 'both'
+        ? <button aria-label={`${name}: seguir la toma`} onClick={() => resume(ev, { start, end, data: d }, key === 'l' ? 'L' : 'R', note)}><Timer />{name}</button>
+        : minutes(key, `${name}: minutos`, '', <><Timer />{name}</>)}
     </div>
   )
   return (
@@ -111,7 +118,7 @@ export function FeedingEdit({ ev }: { ev: Ev }) {
       <Field label="Fin"><When value={end} onChange={(t) => t !== null && setEnd(t)} /></Field>
       <Field label="Pecho"><Choice<Side | 'both'> value={d.both !== undefined || (d.l && d.r) ? 'both' : d.r ? 'R' : 'L'} options={[['L', 'Izquierdo'], ['R', 'Derecho'], ['both', 'Ambos']]} onChange={pick} /></Field>
       <div className="timer-box">
-        <p className="or">Duración</p>
+        <p className="or">{live ? 'Temporizador' : 'Duración'}</p>
         <div className="timers">{d.both !== undefined ? time('both', 'Ambos') : <>{time('l', sideName.L)}{time('r', sideName.R)}</>}</div>
       </div>
       <Note value={note} onChange={setNote} />
